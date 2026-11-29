@@ -5,7 +5,6 @@ import {
   Trash2,
   LayoutDashboard,
   CalendarDays,
-  Settings,
   User,
   PawPrint,
   LogOut,
@@ -77,11 +76,6 @@ export default function MainLayout({
           <NavLink to="/tracker" className={navLinkClass}>
             <CalendarDays size={19} />
             Календар / Трекер
-          </NavLink>
-
-          <NavLink to="/settings" className={navLinkClass}>
-            <Settings size={19} />
-            Налаштування
           </NavLink>
 
           <NavLink to="/profile" className={navLinkClass}>

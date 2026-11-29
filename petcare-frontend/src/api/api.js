@@ -178,3 +178,11 @@ export async function deletePet(id) {
   });
   return parseResponse(response);
 }
+
+
+//апгрейд
+export async function fetchPetById(id) {
+  const response = await fetch(`${API_BASE_URL}/api/pets/${id}`);
+  const data = await parseResponse(response);
+  return data ? mapBackendPetToUi(data) : null;
+}

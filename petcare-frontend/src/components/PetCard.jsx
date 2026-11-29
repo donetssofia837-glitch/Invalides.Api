@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Image as ImageIcon, CheckSquare, Square, Trash2 } from 'lucide-react';
 
@@ -91,13 +92,19 @@ export default function PetCard({ pet, isDeleteMode, onDelete, onOpenDetails }) 
           </div>
         )}
 
-        {/* 2. ЕКЗОТИЧНІ */}
+{/* 2. ЕКЗОТИЧНІ */}
         {pet.category === 'Екзотичні' && (
           <div className="space-y-3.5 mb-4">
             <div>
               <div className="flex justify-between text-[11px] font-bold text-gray-800 mb-1">
-                <span>Вологість тераріуму</span>
-                <span className="text-amber-600 font-semibold">{pet.metric1 || '75% вологість'}</span>
+                <span>
+                  {/лисиц|єнот|тхір|сурикат/i.test(pet.breed || '')
+                    ? 'Активність у вольєрі'
+                    : 'Вологість тераріуму'}
+                </span>
+                <span className="text-amber-600 font-semibold">
+                  {pet.metric1 || '75% вологість'}
+                </span>
               </div>
               <svg viewBox="0 0 120 26" className="w-full h-7 overflow-visible">
                 <defs>

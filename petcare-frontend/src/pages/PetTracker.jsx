@@ -1,3 +1,6 @@
+//апгрейд
+import { useLocation } from 'react-router-dom';
+
 import { useState, useEffect } from 'react';
 import {
   Calendar,
@@ -34,6 +37,9 @@ const DEFAULT_PETS = [
   { id: 'default-3', name: 'Немо', category: 'Риба' },
   { id: 'default-4', name: 'Пухнастик', category: 'Шиншила' },
   { id: 'default-5', name: 'Сільва', category: 'Папуга' },
+  { id: 'demo-dog', name: 'Рекс', category: 'Пес' },
+  { id: 'demo-fish', name: 'Немо', category: 'Риба' },
+  { id: 'demo-fox', name: 'Аліса', category: 'Лисиця' },
 ];
 
 // Початкові записи для поточного місяця (Листопад 2026)
@@ -73,13 +79,27 @@ function loadSavedTrackerLogs() {
   } catch {
     // ігноруємо помилку парсингу
   }
-  return { Барсик: initialLogsByMonth };
+  return { Рекс: initialLogsByMonth };
 }
 
 export default function PetTracker({ pets = [] }) {
+  //апгрейд
+  const location = useLocation();
   const petOptions = pets.length > 0 ? pets : DEFAULT_PETS;
 
-  const [selectedPetName, setSelectedPetName] = useState(petOptions[0]?.name || 'Барсик');
+  const [selectedPetName, setSelectedPetName] = useState(
+    location.state?.selectedPetName || petOptions[0]?.name || 'Рекс'
+  );
+
+  // Якщо перейшли з модального вікна за кнопкою "Відкрити трекер"
+  useEffect(() => {
+    if (location.state?.selectedPetName) {
+      handlePetChange(location.state.selectedPetName);
+    }
+  }, [location.state?.selectedPetName]);
+//канец апгрейда
+
+
   const [selectedYear, setSelectedYear] = useState(2026);
   const [selectedMonth, setSelectedMonth] = useState(10); // 10 = Листопад (індекс з 0)
 
@@ -87,7 +107,7 @@ export default function PetTracker({ pets = [] }) {
   const [selectedDay, setSelectedDay] = useState(2);
   const [draft, setDraft] = useState(() => {
     const initial = loadSavedTrackerLogs();
-    return initial['Барсик']?.['2026-10']?.[2] || { ...emptyDay };
+    return initial['Рекс']?.['2026-10']?.[2] || { ...emptyDay };
   });
   const [savedNotice, setSavedNotice] = useState(false);
 
