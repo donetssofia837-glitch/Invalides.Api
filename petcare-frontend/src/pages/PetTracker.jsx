@@ -13,6 +13,7 @@ import {
   HeartPulse,
   Loader2,
   AlertTriangle,
+  Trash2,
 } from 'lucide-react';
 import { saveTrackerLog } from '../api/api';
 
@@ -315,6 +316,13 @@ export default function PetTracker({ pets = [] }) {
     clearFn('');
   };
 
+  const removeCheckboxItem = (field, index) => {
+    setFormState((prev) => ({
+      ...prev,
+      [field]: prev[field].filter((_, i) => i !== index),
+    }));
+  };
+
   const handleSaveDay = async (e) => {
     e.preventDefault();
     setAllPetLogs((prev) => {
@@ -441,7 +449,6 @@ export default function PetTracker({ pets = [] }) {
                   }`}
                 >
                   <span>{day}</span>
-                  {/* Статус виконання дій: зелена або сіра позначка */}
                   <span
                     className={`w-1.5 h-1.5 rounded-full mt-0.5 ${
                       status === 'completed'
@@ -504,17 +511,27 @@ export default function PetTracker({ pets = [] }) {
             </label>
             <div className="space-y-2 mb-2.5">
               {formState.feedings.map((item, i) => (
-                <label key={i} className="flex items-center gap-2.5 text-xs text-gray-700 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={Boolean(item.done)}
-                    onChange={() => handleToggleCheckbox('feedings', i)}
-                    className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                  />
-                  <span className={item.done ? 'line-through text-gray-400' : 'font-medium'}>
-                    {item.label}
-                  </span>
-                </label>
+                <div key={i} className="flex items-center justify-between gap-2 group">
+                  <label className="flex items-center gap-2.5 text-xs text-gray-700 cursor-pointer flex-1 min-w-0">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(item.done)}
+                      onChange={() => handleToggleCheckbox('feedings', i)}
+                      className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0"
+                    />
+                    <span className={`truncate ${item.done ? 'line-through text-gray-400' : 'font-medium'}`}>
+                      {item.label}
+                    </span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => removeCheckboxItem('feedings', i)}
+                    title="Видалити пункт"
+                    className="text-gray-300 hover:text-red-500 p-1 rounded transition-colors cursor-pointer"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
               ))}
             </div>
             <div className="flex gap-2">
@@ -547,7 +564,7 @@ export default function PetTracker({ pets = [] }) {
                 min="0"
                 step="10"
                 value={formState.waterMl}
-                onChange={(e) => setFormState({ ...formState, waterMl: Number(e.target.value) })}
+                onChange={(e) => setFormState({ ...formState, waterMl: Math.max(0, Number(e.target.value)) })}
                 className="w-44 px-3.5 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-blue-500"
               />
             </div>
@@ -566,7 +583,7 @@ export default function PetTracker({ pets = [] }) {
                 max="40"
                 step="0.5"
                 value={formState.waterTemp}
-                onChange={(e) => setFormState({ ...formState, waterTemp: Number(e.target.value) })}
+                onChange={(e) => setFormState({ ...formState, waterTemp: Math.max(0, Number(e.target.value)) })}
                 className="w-44 px-3.5 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-blue-500"
               />
             </div>
@@ -581,17 +598,27 @@ export default function PetTracker({ pets = [] }) {
               </label>
               <div className="space-y-2 mb-2.5">
                 {formState.meds.map((item, i) => (
-                  <label key={i} className="flex items-center gap-2.5 text-xs text-gray-800 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(item.done)}
-                      onChange={() => handleToggleCheckbox('meds', i)}
-                      className="w-4 h-4 rounded border-rose-300 text-rose-600 focus:ring-rose-500 cursor-pointer"
-                    />
-                    <span className={item.done ? 'line-through text-gray-400' : 'font-medium'}>
-                      {item.label}
-                    </span>
-                  </label>
+                  <div key={i} className="flex items-center justify-between gap-2 group">
+                    <label className="flex items-center gap-2.5 text-xs text-gray-800 cursor-pointer flex-1 min-w-0">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(item.done)}
+                        onChange={() => handleToggleCheckbox('meds', i)}
+                        className="w-4 h-4 rounded border-rose-300 text-rose-600 focus:ring-rose-500 cursor-pointer shrink-0"
+                      />
+                      <span className={`truncate ${item.done ? 'line-through text-gray-400' : 'font-medium'}`}>
+                        {item.label}
+                      </span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => removeCheckboxItem('meds', i)}
+                      title="Видалити пункт"
+                      className="text-rose-300 hover:text-rose-600 p-1 rounded transition-colors cursor-pointer"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
                 ))}
               </div>
               <div className="flex gap-2">
@@ -624,7 +651,12 @@ export default function PetTracker({ pets = [] }) {
                 type="number"
                 min="0"
                 value={formState.walkMinutes}
-                onChange={(e) => setFormState({ ...formState, walkMinutes: e.target.value })}
+                onChange={(e) =>
+                  setFormState({
+                    ...formState,
+                    walkMinutes: e.target.value === '' ? '' : Math.max(0, Number(e.target.value)),
+                  })
+                }
                 placeholder={categoryConfig.activityPlaceholder}
                 className="w-44 px-3.5 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-blue-500"
               />
