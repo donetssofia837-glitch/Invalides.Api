@@ -1,89 +1,166 @@
-//апгрейд
-import { useLocation } from 'react-router-dom';
-
 import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
-  Calendar,
-  BarChart2,
-  CheckCircle2,
-  MinusCircle,
-  CheckSquare,
-  Square,
-  Save,
   ChevronLeft,
   ChevronRight,
+  Plus,
+  CheckCircle2,
+  Droplets,
+  Pill,
+  Footprints,
+  Thermometer,
+  Sparkles,
+  HeartPulse,
 } from 'lucide-react';
-
-const MONTHS = [
-  'Січень',
-  'Лютий',
-  'Березень',
-  'Квітень',
-  'Травень',
-  'Червень',
-  'Липень',
-  'Серпень',
-  'Вересень',
-  'Жовтень',
-  'Листопад',
-  'Грудень',
-];
-
-const YEARS = [2024, 2025, 2026, 2027];
+import { saveTrackerLog } from '../api/api';
 
 const DEFAULT_PETS = [
-  { id: 'default-1', name: 'Барсик', category: 'Кіт' },
-  { id: 'default-2', name: 'Драко', category: 'Ігуана' },
-  { id: 'default-3', name: 'Немо', category: 'Риба' },
-  { id: 'default-4', name: 'Пухнастик', category: 'Шиншила' },
-  { id: 'default-5', name: 'Сільва', category: 'Папуга' },
-  { id: 'demo-dog', name: 'Рекс', category: 'Пес' },
-  { id: 'demo-fish', name: 'Немо', category: 'Риба' },
-  { id: 'demo-fox', name: 'Аліса', category: 'Лисиця' },
+  { id: 'demo-dog', name: 'Рекс', category: 'Домашні', healthStatus: 'Здоровий', diseases: '' },
+  { id: 'demo-fish', name: 'Немо', category: 'Риби', healthStatus: 'Здоровий', diseases: '' },
+  { id: 'demo-fox', name: 'Аліса', category: 'Екзотичні', healthStatus: 'Здоровий', diseases: '' },
 ];
 
-// Початкові записи для поточного місяця (Листопад 2026)
-const initialLogsByMonth = {
-  '2026-10': {
-    2: { feeding: true, exercise: true, hygiene: true, medicine: true, socialization: true, minutes: 45 },
-    4: { feeding: true, exercise: false, hygiene: true, medicine: false, socialization: true, minutes: 20 },
-    6: { feeding: true, exercise: true, hygiene: true, medicine: true, socialization: true, minutes: 50 },
-    8: { feeding: true, exercise: true, hygiene: true, medicine: true, socialization: true, minutes: 40 },
-    10: { feeding: true, exercise: true, hygiene: true, medicine: true, socialization: true, minutes: 55 },
-    12: { feeding: true, exercise: true, hygiene: true, medicine: true, socialization: true, minutes: 35 },
-    14: { feeding: true, exercise: true, hygiene: true, medicine: true, socialization: true, minutes: 60 },
-    16: { feeding: true, exercise: true, hygiene: true, medicine: true, socialization: true, minutes: 45 },
-    18: { feeding: true, exercise: true, hygiene: false, medicine: false, socialization: true, minutes: 25 },
-    20: { feeding: true, exercise: true, hygiene: true, medicine: true, socialization: true, minutes: 50 },
-    22: { feeding: true, exercise: true, hygiene: true, medicine: true, socialization: true, minutes: 40 },
-    24: { feeding: true, exercise: true, hygiene: true, medicine: true, socialization: true, minutes: 45 },
-    26: { feeding: true, exercise: true, hygiene: true, medicine: true, socialization: true, minutes: 50 },
-    28: { feeding: true, exercise: true, hygiene: true, medicine: true, socialization: true, minutes: 35 },
-    30: { feeding: true, exercise: true, hygiene: true, medicine: true, socialization: true, minutes: 55 },
+const MONTHS_UA = [
+  'Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень',
+  'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень',
+];
+
+const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+
+// Налаштування полів під кожну категорію
+const CATEGORY_TRACKER_CONFIG = {
+  'Домашні': {
+    defaultFeedings: [
+      { label: 'Ранкове годування (08:30)', done: false },
+      { label: 'Вечірнє годування (19:00)', done: false },
+    ],
+    feedPlaceholder: 'Додати прийом їжі (напр. Вечірній корм 19:30)',
+    showWater: true,
+    waterLabel: 'Випита вода (мл / день)',
+    showWaterTemp: false,
+    showActivity: true,
+    activityLabel: 'Час прогулянки / ігор (хв)',
+    activityPlaceholder: 'Наприклад: 45',
+    showCleanliness: false,
+  },
+  'Риби': {
+    defaultFeedings: [
+      { label: 'Ранкове годування пластівцями (09:00)', done: false },
+      { label: 'Вечірнє годування (18:30)', done: false },
+    ],
+    feedPlaceholder: 'Додати годування (напр. Живий корм)',
+    showWater: false,
+    showWaterTemp: true,
+    waterTempLabel: 'Температура води в акваріумі (°C)',
+    showActivity: false,
+    showCleanliness: true,
+    cleanlinessLabel: 'Чистота води / акваріума (%)',
+  },
+  'Екзотичні': {
+    defaultFeedings: [
+      { label: 'Ранковий раціон (09:00)', done: false },
+      { label: 'Вечірній раціон (19:30)', done: false },
+    ],
+    feedPlaceholder: 'Додати прийом їжі (напр. Вітамінна суміш)',
+    showWater: true,
+    waterLabel: 'Випита вода (мл / день)',
+    showWaterTemp: false,
+    showActivity: true,
+    activityLabel: 'Активність у вольєрі / прогулянка (хв)',
+    activityPlaceholder: 'Наприклад: 60',
+    showCleanliness: true,
+    cleanlinessLabel: 'Чистота вольєру / тераріуму (%)',
+  },
+  'Гризуни': {
+    defaultFeedings: [
+      { label: 'Зернова суміш (08:30)', done: false },
+      { label: 'Свіжі овочі / зелень (18:00)', done: false },
+    ],
+    feedPlaceholder: 'Додати прийом їжі',
+    showWater: true,
+    waterLabel: 'Випита вода в поїлці (мл / день)',
+    showWaterTemp: false,
+    showActivity: true,
+    activityLabel: 'Активність / біг у колесі (хв)',
+    activityPlaceholder: 'Наприклад: 50',
+    showCleanliness: true,
+    cleanlinessLabel: 'Чистота клітки (%)',
+  },
+  'Птахи': {
+    defaultFeedings: [
+      { label: 'Зерновий корм (08:00)', done: false },
+      { label: 'Фрукти / мінеральна підкормка (16:00)', done: false },
+    ],
+    feedPlaceholder: 'Додати прийом їжі',
+    showWater: true,
+    waterLabel: 'Свіжа вода в поїлці (мл / день)',
+    showWaterTemp: false,
+    showActivity: true,
+    activityLabel: 'Час польотів поза кліткою (хв)',
+    activityPlaceholder: 'Наприклад: 40',
+    showCleanliness: true,
+    cleanlinessLabel: 'Чистота клітки (%)',
   },
 };
 
-const emptyDay = {
-  feeding: false,
-  exercise: false,
-  hygiene: false,
-  medicine: false,
-  socialization: false,
-  minutes: 0,
+const getCategoryConfig = (category) =>
+  CATEGORY_TRACKER_CONFIG[category] || CATEGORY_TRACKER_CONFIG['Домашні'];
+
+const createEmptyDay = (category = 'Домашні', pet = null) => {
+  const cfg = getCategoryConfig(category);
+  const initialMeds = pet?.diseases
+    ? [{ label: `Лікування: ${pet.diseases}`, done: false }]
+    : [{ label: 'Прийом призначених ліків', done: false }];
+
+  return {
+    feedings: cfg.defaultFeedings.map((f) => ({ ...f })),
+    waterMl: 0,
+    waterTemp: 26,
+    meds: initialMeds,
+    walkMinutes: '',
+    cleanliness: 95,
+    notes: '',
+  };
 };
+
+function normalizeDayData(raw, category = 'Домашні', pet = null) {
+  if (!raw || typeof raw !== 'object') return createEmptyDay(category, pet);
+  const normalizeList = (arr) =>
+    Array.isArray(arr)
+      ? arr.map((item) =>
+          typeof item === 'string'
+            ? { label: item, done: false }
+            : { label: item?.label || '', done: Boolean(item?.done) }
+        )
+      : [];
+
+  return {
+    feedings: normalizeList(raw.feedings),
+    waterMl: Number(raw.waterMl) || 0,
+    waterTemp: raw.waterTemp ?? 26,
+    meds: normalizeList(raw.meds),
+    walkMinutes: raw.walkMinutes ?? '',
+    cleanliness: raw.cleanliness ?? 95,
+    notes: raw.notes || '',
+  };
+}
+
+const STORAGE_KEY = 'petcare_tracker_logs_v3';
 
 function loadSavedTrackerLogs() {
   try {
-    const raw = localStorage.getItem('petcare_tracker_logs');
-    if (raw) return JSON.parse(raw);
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') return parsed;
+    }
   } catch {
-    // ігноруємо помилку парсингу
+    // ignore
   }
-  return { Рекс: initialLogsByMonth };
+  return {};
 }
 
 export default function PetTracker({ pets = [] }) {
-  //апгрейд
   const location = useLocation();
   const petOptions = pets.length > 0 ? pets : DEFAULT_PETS;
 
@@ -91,424 +168,458 @@ export default function PetTracker({ pets = [] }) {
     location.state?.selectedPetName || petOptions[0]?.name || 'Рекс'
   );
 
-  // Якщо перейшли з модального вікна за кнопкою "Відкрити трекер"
-  useEffect(() => {
-    if (location.state?.selectedPetName) {
-      handlePetChange(location.state.selectedPetName);
-    }
-  }, [location.state?.selectedPetName]);
-//канец апгрейда
+  const currentPet =
+    petOptions.find((p) => p.name === selectedPetName) || petOptions[0] || DEFAULT_PETS[0];
+  const currentCategory = currentPet?.category || 'Домашні';
+  const categoryConfig = getCategoryConfig(currentCategory);
+  const isSick = Boolean(currentPet?.diseases?.trim()) || currentPet?.healthStatus === 'Хворий';
 
+  const now = new Date();
+  const [year, setYear] = useState(now.getFullYear());
+  const [month, setMonth] = useState(now.getMonth());
+  const [selectedDay, setSelectedDay] = useState(now.getDate());
 
-  const [selectedYear, setSelectedYear] = useState(2026);
-  const [selectedMonth, setSelectedMonth] = useState(10); // 10 = Листопад (індекс з 0)
-
-  const [logsByPet, setLogsByPet] = useState(loadSavedTrackerLogs);
-  const [selectedDay, setSelectedDay] = useState(2);
-  const [draft, setDraft] = useState(() => {
+  const [allPetLogs, setAllPetLogs] = useState(loadSavedTrackerLogs);
+  const [formState, setFormState] = useState(() => {
     const initial = loadSavedTrackerLogs();
-    return initial['Рекс']?.['2026-10']?.[2] || { ...emptyDay };
+    const initialName = location.state?.selectedPetName || petOptions[0]?.name || 'Рекс';
+    const initialPet = petOptions.find((p) => p.name === initialName) || petOptions[0];
+    const mKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    return normalizeDayData(
+      initial[initialName]?.[mKey]?.[now.getDate()],
+      initialPet?.category || 'Домашні',
+      initialPet
+    );
   });
+
+  const [newFeed, setNewFeed] = useState('');
+  const [newMed, setNewMed] = useState('');
   const [savedNotice, setSavedNotice] = useState(false);
 
-  // Якщо завантажилися реальні тварини з бекенду, підставляємо першу зі списку
-  useEffect(() => {
-    if (pets.length > 0 && !pets.some((p) => p.name === selectedPetName)) {
-      const firstName = pets[0].name;
-      setSelectedPetName(firstName);
-      const petMonthData = logsByPet[firstName]?.[`${selectedYear}-${selectedMonth}`] || {};
-      setDraft(petMonthData[selectedDay] ? { ...petMonthData[selectedDay] } : { ...emptyDay });
-    }
-  }, [pets]);
+  const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
+  const currentPetLogs = allPetLogs[selectedPetName] || {};
+  const monthLogs = currentPetLogs[monthKey] || {};
 
-  const monthKey = `${selectedYear}-${selectedMonth}`;
-  const currentPetLogs = logsByPet[selectedPetName] || {};
-  const currentMonthLogs = currentPetLogs[monthKey] || {};
-
-  // Реальна кількість днів у вибраному місяці та році
-  const daysInMonth = new Date(selectedYear, selectedMonth + 1, 0).getDate();
-  const days = Array.from({ length: daysInMonth }, (_, i) => i + 1);
-
-  const handlePetChange = (newPetName) => {
-    setSelectedPetName(newPetName);
-    const petMonthData = logsByPet[newPetName]?.[monthKey] || {};
-    setDraft(petMonthData[selectedDay] ? { ...petMonthData[selectedDay] } : { ...emptyDay });
+  const syncForm = (petName, mKey, day, logsMap = allPetLogs) => {
+    const targetPet = petOptions.find((p) => p.name === petName);
+    const existing = logsMap[petName]?.[mKey]?.[day];
+    setFormState(normalizeDayData(existing, targetPet?.category || 'Домашні', targetPet));
     setSavedNotice(false);
   };
 
-  const handleMonthYearChange = (newYear, newMonth) => {
-    setSelectedYear(newYear);
-    setSelectedMonth(newMonth);
-    const maxDays = new Date(newYear, newMonth + 1, 0).getDate();
-    const validDay = selectedDay > maxDays ? 1 : selectedDay;
-    setSelectedDay(validDay);
+  useEffect(() => {
+    if (location.state?.selectedPetName) {
+      const targetName = location.state.selectedPetName;
+      setSelectedPetName(targetName);
+      syncForm(targetName, monthKey, selectedDay);
+    }
+  }, [location.state?.selectedPetName]);
 
-    const newKey = `${newYear}-${newMonth}`;
-    const monthData = currentPetLogs[newKey] || {};
-    setDraft(monthData[validDay] ? { ...monthData[validDay] } : { ...emptyDay });
-    setSavedNotice(false);
+  const persistLogs = (updatedLogs) => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedLogs));
+    } catch {
+      // ignore
+    }
+  };
+
+  const syncWithApi = async (petObj, mKey, day, stateToSend) => {
+    const dateKey = `${mKey}-${String(day).padStart(2, '0')}`;
+    if (petObj && !String(petObj.id).startsWith('demo-')) {
+      try {
+        await saveTrackerLog(petObj.id, dateKey, stateToSend);
+      } catch {
+        // Зберігаємо локально, якщо сервер недоступний
+      }
+    }
+  };
+
+  const handleToggleCheckbox = async (field, index) => {
+    const updatedList = formState[field].map((item, i) =>
+      i === index ? { ...item, done: !item.done } : item
+    );
+    const updatedState = { ...formState, [field]: updatedList };
+    setFormState(updatedState);
+
+    setAllPetLogs((prev) => {
+      const updated = {
+        ...prev,
+        [selectedPetName]: {
+          ...(prev[selectedPetName] || {}),
+          [monthKey]: {
+            ...((prev[selectedPetName] || {})[monthKey] || {}),
+            [selectedDay]: updatedState,
+          },
+        },
+      };
+      persistLogs(updated);
+      return updated;
+    });
+
+    await syncWithApi(currentPet, monthKey, selectedDay, updatedState);
+  };
+
+  const handlePetChange = (petName) => {
+    setSelectedPetName(petName);
+    syncForm(petName, monthKey, selectedDay);
+  };
+
+  const handleDayClick = (day) => {
+    setSelectedDay(day);
+    syncForm(selectedPetName, monthKey, day);
   };
 
   const handlePrevMonth = () => {
-    if (selectedMonth === 0) {
-      handleMonthYearChange(selectedYear - 1, 11);
-    } else {
-      handleMonthYearChange(selectedYear, selectedMonth - 1);
-    }
+    const newMonth = month === 0 ? 11 : month - 1;
+    const newYear = month === 0 ? year - 1 : year;
+    setMonth(newMonth);
+    setYear(newYear);
+    setSelectedDay(1);
+    syncForm(selectedPetName, `${newYear}-${String(newMonth + 1).padStart(2, '0')}`, 1);
   };
 
   const handleNextMonth = () => {
-    if (selectedMonth === 11) {
-      handleMonthYearChange(selectedYear + 1, 0);
-    } else {
-      handleMonthYearChange(selectedYear, selectedMonth + 1);
-    }
+    const newMonth = month === 11 ? 0 : month + 1;
+    const newYear = month === 11 ? year + 1 : year;
+    setMonth(newMonth);
+    setYear(newYear);
+    setSelectedDay(1);
+    syncForm(selectedPetName, `${newYear}-${String(newMonth + 1).padStart(2, '0')}`, 1);
   };
 
-  const handleSelectDay = (day) => {
-    setSelectedDay(day);
-    setDraft(currentMonthLogs[day] ? { ...currentMonthLogs[day] } : { ...emptyDay });
-    setSavedNotice(false);
+  const addCheckboxItem = (field, value, clearFn) => {
+    if (!value.trim()) return;
+    setFormState((prev) => ({
+      ...prev,
+      [field]: [...prev[field], { label: value.trim(), done: false }],
+    }));
+    clearFn('');
   };
 
-  const toggleTask = (field) => {
-    setDraft((prev) => ({ ...prev, [field]: !prev[field] }));
-  };
-
-  const handleSaveDay = (e) => {
+  const handleSaveDay = async (e) => {
     e.preventDefault();
-    const hasAny =
-      draft.feeding ||
-      draft.exercise ||
-      draft.hygiene ||
-      draft.medicine ||
-      draft.socialization ||
-      Number(draft.minutes) > 0;
-
-    setLogsByPet((prev) => {
-      const petLogs = { ...(prev[selectedPetName] || {}) };
-      const updatedMonth = { ...(petLogs[monthKey] || {}) };
-
-      if (hasAny) {
-        updatedMonth[selectedDay] = { ...draft, minutes: Number(draft.minutes) || 0 };
-      } else {
-        delete updatedMonth[selectedDay];
-      }
-
-      petLogs[monthKey] = updatedMonth;
-      const nextState = { ...prev, [selectedPetName]: petLogs };
-      localStorage.setItem('petcare_tracker_logs', JSON.stringify(nextState));
-      return nextState;
+    setAllPetLogs((prev) => {
+      const updated = {
+        ...prev,
+        [selectedPetName]: {
+          ...(prev[selectedPetName] || {}),
+          [monthKey]: {
+            ...((prev[selectedPetName] || {})[monthKey] || {}),
+            [selectedDay]: { ...formState },
+          },
+        },
+      };
+      persistLogs(updated);
+      return updated;
     });
 
+    await syncWithApi(currentPet, monthKey, selectedDay, formState);
+
     setSavedNotice(true);
-    setTimeout(() => setSavedNotice(false), 2000);
+    setTimeout(() => setSavedNotice(false), 2500);
   };
 
-  const getDayStatus = (day) => {
-    const entry = currentMonthLogs[day];
-    if (!entry) return 'empty';
-    const completedCount = [
-      entry.feeding,
-      entry.exercise,
-      entry.hygiene,
-      entry.medicine,
-      entry.socialization,
-    ].filter(Boolean).length;
-
-    if (completedCount >= 4) return 'green';
-    if (completedCount >= 1) return 'yellow';
-    return 'empty';
-  };
-
-  // Підрахунок статистики для радіальної діаграми
-  const entries = Object.values(currentMonthLogs);
-  const totalLogged = entries.length || 1;
-  const calcRatio = (key) => {
-    if (entries.length === 0) return 0.25;
-    const count = entries.filter((item) => item[key]).length;
-    return Math.min(1, Math.max(0.25, count / totalLogged));
-  };
-
-  const rFeed = calcRatio('feeding');
-  const rEx = calcRatio('exercise');
-  const rHyg = calcRatio('hygiene');
-  const rMed = calcRatio('medicine');
-  const rSoc = calcRatio('socialization');
-
-  const p1 = `${110},${95 - 70 * rFeed}`;
-  const p2 = `${110 + 65 * rEx},${95 - 23 * rEx}`;
-  const p3 = `${110 + 40 * rHyg},${95 + 53 * rHyg}`;
-  const p4 = `${110 - 40 * rMed},${95 + 53 * rMed}`;
-  const p5 = `${110 - 65 * rSoc},${95 - 23 * rSoc}`;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const firstDayWeek = (new Date(year, month, 1).getDay() + 6) % 7;
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
-      <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200/80">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Ліва частина: Календар з вибором місяця та року */}
-          <div className="lg:col-span-8">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <div className="flex items-center gap-2">
-                <Calendar className="text-blue-600" size={18} />
-                <h2 className="text-base font-bold text-gray-900">
-                  Календар активності: {selectedPetName}
-                </h2>
-              </div>
-
-              {/* Панель вибору тварини, місяця та року */}
-              <div className="flex flex-wrap items-center gap-2">
-                <select
-                  value={selectedPetName}
-                  onChange={(e) => handlePetChange(e.target.value)}
-                  className="text-xs font-medium bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 text-gray-700 focus:outline-none focus:border-blue-500 cursor-pointer"
-                >
-                  {petOptions.map((pet) => (
-                    <option key={pet.id} value={pet.name}>
-                      {pet.name} {pet.category ? `(${pet.category})` : ''}
-                    </option>
-                  ))}
-                </select>
-
-                <div className="flex items-center gap-1 bg-gray-50 border border-gray-200 rounded-xl p-1">
-                  <button
-                    type="button"
-                    onClick={handlePrevMonth}
-                    className="btn-animate p-1 text-gray-600 hover:bg-white rounded-lg cursor-pointer"
-                    title="Попередній місяць"
-                  >
-                    <ChevronLeft size={15} />
-                  </button>
-
-                  <select
-                    value={selectedMonth}
-                    onChange={(e) => handleMonthYearChange(selectedYear, Number(e.target.value))}
-                    className="text-xs font-semibold bg-transparent px-1.5 py-0.5 text-gray-800 focus:outline-none cursor-pointer"
-                  >
-                    {MONTHS.map((m, idx) => (
-                      <option key={m} value={idx}>
-                        {m}
-                      </option>
-                    ))}
-                  </select>
-
-                  <select
-                    value={selectedYear}
-                    onChange={(e) => handleMonthYearChange(Number(e.target.value), selectedMonth)}
-                    className="text-xs font-semibold bg-transparent px-1.5 py-0.5 text-gray-800 focus:outline-none cursor-pointer"
-                  >
-                    {YEARS.map((y) => (
-                      <option key={y} value={y}>
-                        {y}
-                      </option>
-                    ))}
-                  </select>
-
-                  <button
-                    type="button"
-                    onClick={handleNextMonth}
-                    className="btn-animate p-1 text-gray-600 hover:bg-white rounded-lg cursor-pointer"
-                    title="Наступний місяць"
-                  >
-                    <ChevronRight size={15} />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <p className="text-xs text-gray-500 mb-3">
-              Натисніть на будь-яку дату ({MONTHS[selectedMonth].toLowerCase()} {selectedYear}), щоб записати або змінити активність:
-            </p>
-
-            {/* Сітка днів місяця */}
-            <div className="grid grid-cols-7 gap-2.5">
-              {days.map((day) => {
-                const status = getDayStatus(day);
-                const isSelected = selectedDay === day;
-
-                let cellStyle = 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50';
-                if (status === 'green') cellStyle = 'bg-[#dcfce7] border-[#86efac] text-gray-800';
-                if (status === 'yellow') cellStyle = 'bg-[#fef3c7] border-[#fcd34d] text-gray-800';
-
-                return (
-                  <button
-                    type="button"
-                    key={day}
-                    onClick={() => handleSelectDay(day)}
-                    className={`btn-animate border rounded-xl py-2 flex flex-col items-center justify-center gap-1 cursor-pointer ${cellStyle} ${
-                      isSelected ? 'ring-2 ring-blue-500 scale-[1.03]' : ''
-                    }`}
-                  >
-                    <span className="text-xs font-bold">{day}</span>
-                    {status !== 'empty' ? (
-                      <CheckCircle2
-                        size={14}
-                        className={status === 'green' ? 'text-emerald-600' : 'text-amber-600'}
-                      />
-                    ) : (
-                      <MinusCircle size={14} className="text-gray-400" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Права частина: Огляд місяця */}
-          <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-gray-100 pt-6 lg:pt-0 lg:pl-6 flex flex-col justify-between">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <BarChart2 className="text-blue-600" size={18} />
-                <h2 className="text-base font-bold text-gray-900">Огляд місяця</h2>
-              </div>
-              <span className="text-[11px] font-medium text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full">
-                Днів: {Object.keys(currentMonthLogs).length}/{daysInMonth}
+    <div className="max-w-6xl mx-auto">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-[22px] font-bold text-gray-900">
+              Трекер догляду: <span className="text-blue-600">{selectedPetName}</span>
+            </h1>
+            {isSick && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-rose-100 text-rose-700 border border-rose-200">
+                <HeartPulse size={13} />
+                {currentPet.diseases ? `Лікування: ${currentPet.diseases}` : 'На лікуванні'}
               </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-center">
-              <div className="lg:col-span-5 space-y-4">
-                <div>
-                  <p className="text-xs font-bold text-gray-800 mb-1">Харчування</p>
-                  <svg viewBox="0 0 100 40" className="w-full h-11 overflow-visible">
-                    <path
-                      d="M0 38 Q 18 12, 35 25 T 65 15 T 100 5 L 100 40 L 0 40 Z"
-                      fill="rgba(59, 130, 246, 0.15)"
-                    />
-                    <path
-                      d="M0 38 Q 18 12, 35 25 T 65 15 T 100 5"
-                      fill="none"
-                      stroke="#3b82f6"
-                      strokeWidth="2"
-                    />
-                  </svg>
-                  <div className="flex justify-between text-[9px] text-gray-400 mt-0.5">
-                    <span>1 тиж</span>
-                    <span>2 тиж</span>
-                    <span>3 тиж</span>
-                    <span>4 тиж</span>
-                  </div>
-                </div>
-
-                <div>
-                  <p className="text-xs font-bold text-gray-800 mb-1">Чистота</p>
-                  <svg viewBox="0 0 100 40" className="w-full h-11 overflow-visible">
-                    <path
-                      d="M0 38 Q 18 10, 35 28 T 65 12 T 100 18 L 100 40 L 0 40 Z"
-                      fill="rgba(245, 158, 11, 0.15)"
-                    />
-                    <path
-                      d="M0 38 Q 18 10, 35 28 T 65 12 T 100 18"
-                      fill="none"
-                      stroke="#f59e0b"
-                      strokeWidth="2"
-                    />
-                  </svg>
-                  <div className="flex justify-between text-[9px] text-gray-400 mt-0.5">
-                    <span>1 тиж</span>
-                    <span>2 тиж</span>
-                    <span>3 тиж</span>
-                    <span>4 тиж</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="lg:col-span-7 flex justify-center">
-                <svg viewBox="0 0 220 190" className="w-full max-w-[210px] h-auto">
-                  <polygon points="110,25 175,72 150,148 70,148 45,72" fill="none" stroke="#e5e7eb" strokeWidth="1" />
-                  <polygon points="110,45 158,80 140,135 80,135 62,80" fill="none" stroke="#e5e7eb" strokeWidth="1" />
-                  <polygon points="110,65 142,88 130,122 90,122 78,88" fill="none" stroke="#e5e7eb" strokeWidth="1" />
-                  <line x1="110" y1="95" x2="110" y2="25" stroke="#e5e7eb" strokeWidth="1" />
-                  <line x1="110" y1="95" x2="175" y2="72" stroke="#e5e7eb" strokeWidth="1" />
-                  <line x1="110" y1="95" x2="150" y2="148" stroke="#e5e7eb" strokeWidth="1" />
-                  <line x1="110" y1="95" x2="70" y2="148" stroke="#e5e7eb" strokeWidth="1" />
-                  <line x1="110" y1="95" x2="45" y2="72" stroke="#e5e7eb" strokeWidth="1" />
-
-                  <polygon
-                    points={`${p1} ${p2} ${p3} ${p4} ${p5}`}
-                    fill="rgba(74, 222, 128, 0.35)"
-                    stroke="#22c55e"
-                    strokeWidth="2"
-                  />
-
-                  <text x="110" y="15" textAnchor="middle" className="text-[10px] fill-gray-600 font-medium">Харчування</text>
-                  <text x="198" y="75" textAnchor="middle" className="text-[10px] fill-gray-600 font-medium">Вправи</text>
-                  <text x="162" y="164" textAnchor="middle" className="text-[10px] fill-gray-600 font-medium">Чистота</text>
-                  <text x="58" y="164" textAnchor="middle" className="text-[10px] fill-gray-600 font-medium">Медицина</text>
-                  <text x="22" y="75" textAnchor="middle" className="text-[10px] fill-gray-600 font-medium">Соціалізація</text>
-                </svg>
-              </div>
-            </div>
+            )}
           </div>
+          <p className="text-xs text-gray-500 mt-0.5">
+            Категорія: <span className="font-semibold text-gray-700">{currentCategory}</span> — індивідуальні показники догляду за обрану дату
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2 shadow-2xs">
+          <span className="text-xs font-medium text-gray-500">Тварина:</span>
+          <select
+            value={selectedPetName}
+            onChange={(e) => handlePetChange(e.target.value)}
+            className="text-sm font-semibold text-gray-800 bg-transparent focus:outline-none cursor-pointer"
+          >
+            {petOptions.map((pet) => (
+              <option key={pet.id} value={pet.name}>
+                {pet.name} ({pet.category || 'Домашні'})
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
-      {/* НИЖНЯ ПАНЕЛЬ ЗАПИСУ АКТИВНОСТІ ЗА ОБРАНИЙ ДЕНЬ */}
-      <form
-        onSubmit={handleSaveDay}
-        className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200/80 flex flex-col md:flex-row md:items-center justify-between gap-6"
-      >
-        <div>
-          <h3 className="text-base font-bold text-gray-900">
-            Журнал догляду за {selectedDay} {MONTHS[selectedMonth].toLowerCase()} {selectedYear} ({selectedPetName})
-          </h3>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Відмітьте виконані процедури за день, щоб оновити статус у календарі
-          </p>
-
-          <div className="flex flex-wrap gap-3 mt-4">
-            {[
-              { key: 'feeding', label: 'Годування за графіком' },
-              { key: 'exercise', label: 'Прогулянка / активність' },
-              { key: 'hygiene', label: 'Прибирання місця / лотка' },
-              { key: 'medicine', label: 'Вітаміни / ліки' },
-              { key: 'socialization', label: 'Ігри та увага' },
-            ].map((task) => (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Календар */}
+        <div className="lg:col-span-5 bg-white rounded-2xl border border-gray-200/80 p-5 shadow-2xs self-start">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="font-bold text-gray-900">
+              {MONTHS_UA[month]} {year}
+            </h2>
+            <div className="flex items-center gap-1">
               <button
                 type="button"
-                key={task.key}
-                onClick={() => toggleTask(task.key)}
-                className={`btn-animate flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-medium cursor-pointer ${
-                  draft[task.key]
-                    ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                    : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100'
-                }`}
+                onClick={handlePrevMonth}
+                className="btn-animate p-1.5 rounded-lg hover:bg-gray-100 text-gray-600 cursor-pointer"
               >
-                {draft[task.key] ? (
-                  <CheckSquare size={15} className="text-emerald-600" />
-                ) : (
-                  <Square size={15} className="text-gray-400" />
-                )}
-                {task.label}
+                <ChevronLeft size={18} />
               </button>
+              <button
+                type="button"
+                onClick={handleNextMonth}
+                className="btn-animate p-1.5 rounded-lg hover:bg-gray-100 text-gray-600 cursor-pointer"
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-7 text-center text-[11px] font-semibold text-gray-400 mb-2">
+            {WEEKDAYS.map((day) => (
+              <div key={day} className="py-1">{day}</div>
             ))}
+          </div>
+
+          <div className="grid grid-cols-7 gap-1.5 text-sm">
+            {Array.from({ length: firstDayWeek }).map((_, idx) => (
+              <div key={`empty-${idx}`} />
+            ))}
+            {Array.from({ length: daysInMonth }).map((_, idx) => {
+              const day = idx + 1;
+              const isSelected = day === selectedDay;
+              const hasRecords = Boolean(monthLogs[day]);
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  onClick={() => handleDayClick(day)}
+                  className={`btn-animate relative h-10 rounded-xl font-medium flex flex-col items-center justify-center cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#2563eb] text-white shadow-xs'
+                      : 'hover:bg-gray-100 text-gray-700'
+                  }`}
+                >
+                  <span>{day}</span>
+                  {hasRecords && (
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full mt-0.5 ${
+                        isSelected ? 'bg-white' : 'bg-emerald-500'
+                      }`}
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="flex items-end gap-3 shrink-0">
+        {/* Форма трекера */}
+        <form
+          onSubmit={handleSaveDay}
+          className="lg:col-span-7 bg-white rounded-2xl border border-gray-200/80 p-6 shadow-2xs space-y-5"
+        >
+          <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+            <div>
+              <h2 className="text-base font-bold text-gray-900">
+                Записи за {selectedDay} {MONTHS_UA[month].toLowerCase()} {year} • {selectedPetName}
+              </h2>
+              <p className="text-xs text-gray-400">Показники догляду за обрану добу</p>
+            </div>
+            {savedNotice && (
+              <span className="animate-modal flex items-center gap-1 text-xs font-semibold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-lg">
+                <CheckCircle2 size={14} /> Збережено
+              </span>
+            )}
+          </div>
+
+          {/* 1. Годування (для всіх категорій, але зі своїм меню) */}
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
-              Час активності (хв)
+            <label className="block text-xs font-bold text-gray-800 mb-2">
+              Щоденні годування та раціон
             </label>
-            <input
-              type="number"
-              min="0"
-              max="600"
-              value={draft.minutes}
-              onChange={(e) => setDraft((prev) => ({ ...prev, minutes: e.target.value }))}
-              className="w-28 px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-blue-500"
+            <div className="space-y-2 mb-2.5">
+              {formState.feedings.map((item, i) => (
+                <label key={i} className="flex items-center gap-2.5 text-xs text-gray-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(item.done)}
+                    onChange={() => handleToggleCheckbox('feedings', i)}
+                    className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                  />
+                  <span className={item.done ? 'line-through text-gray-400' : 'font-medium'}>
+                    {item.label}
+                  </span>
+                </label>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={newFeed}
+                onChange={(e) => setNewFeed(e.target.value)}
+                placeholder={categoryConfig.feedPlaceholder}
+                className="flex-1 px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-blue-500"
+              />
+              <button
+                type="button"
+                onClick={() => addCheckboxItem('feedings', newFeed, setNewFeed)}
+                className="btn-animate px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer"
+              >
+                <Plus size={14} /> Додати
+              </button>
+            </div>
+          </div>
+
+          {/* 2. Випита вода (для всіх, крім риб) */}
+          {categoryConfig.showWater && (
+            <div>
+              <label className="flex items-center gap-1.5 text-xs font-bold text-gray-800 mb-1.5">
+                <Droplets size={15} className="text-cyan-500" />
+                {categoryConfig.waterLabel}
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="10"
+                value={formState.waterMl}
+                onChange={(e) => setFormState({ ...formState, waterMl: Number(e.target.value) })}
+                className="w-44 px-3.5 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-blue-500"
+              />
+            </div>
+          )}
+
+          {/* 3. Температура води (тільки для риб) */}
+          {categoryConfig.showWaterTemp && (
+            <div>
+              <label className="flex items-center gap-1.5 text-xs font-bold text-gray-800 mb-1.5">
+                <Thermometer size={15} className="text-cyan-600" />
+                {categoryConfig.waterTempLabel}
+              </label>
+              <input
+                type="number"
+                min="10"
+                max="40"
+                step="0.5"
+                value={formState.waterTemp}
+                onChange={(e) => setFormState({ ...formState, waterTemp: Number(e.target.value) })}
+                className="w-44 px-3.5 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-blue-500"
+              />
+            </div>
+          )}
+
+          {/* 4. Прийом ліків (ТІЛЬКИ якщо тварина хвора!) */}
+          {isSick && (
+            <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200/80">
+              <label className="flex items-center gap-1.5 text-xs font-bold text-rose-800 mb-2">
+                <Pill size={15} className="text-rose-600" />
+                Прийом ліків та лікування
+              </label>
+              <div className="space-y-2 mb-2.5">
+                {formState.meds.map((item, i) => (
+                  <label key={i} className="flex items-center gap-2.5 text-xs text-gray-800 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(item.done)}
+                      onChange={() => handleToggleCheckbox('meds', i)}
+                      className="w-4 h-4 rounded border-rose-300 text-rose-600 focus:ring-rose-500 cursor-pointer"
+                    />
+                    <span className={item.done ? 'line-through text-gray-400' : 'font-medium'}>
+                      {item.label}
+                    </span>
+                  </label>
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={newMed}
+                  onChange={(e) => setNewMed(e.target.value)}
+                  placeholder="Назва препарату та дозування"
+                  className="flex-1 px-3 py-2 bg-white border border-rose-200 rounded-xl text-xs focus:outline-none focus:border-rose-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => addCheckboxItem('meds', newMed, setNewMed)}
+                  className="btn-animate px-3 py-2 bg-rose-100 hover:bg-rose-200 text-rose-800 rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus size={14} /> Додати
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* 5. Активність / прогулянки (для всіх, крім риб) */}
+          {categoryConfig.showActivity && (
+            <div>
+              <label className="flex items-center gap-1.5 text-xs font-bold text-gray-800 mb-1.5">
+                <Footprints size={15} className="text-emerald-500" />
+                {categoryConfig.activityLabel}
+              </label>
+              <input
+                type="number"
+                min="0"
+                value={formState.walkMinutes}
+                onChange={(e) => setFormState({ ...formState, walkMinutes: e.target.value })}
+                placeholder={categoryConfig.activityPlaceholder}
+                className="w-44 px-3.5 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-blue-500"
+              />
+            </div>
+          )}
+
+          {/* 6. Чистота акваріума / вольєру / клітки (для риб, екзотичних, гризунів, птахів) */}
+          {categoryConfig.showCleanliness && (
+            <div>
+              <label className="flex items-center justify-between text-xs font-bold text-gray-800 mb-1.5">
+                <span className="flex items-center gap-1.5">
+                  <Sparkles size={15} className="text-amber-500" />
+                  {categoryConfig.cleanlinessLabel}
+                </span>
+                <span className="text-blue-600">{formState.cleanliness}%</span>
+              </label>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={formState.cleanliness}
+                onChange={(e) => setFormState({ ...formState, cleanliness: Number(e.target.value) })}
+                className="w-full accent-blue-600"
+              />
+            </div>
+          )}
+
+          {/* 7. Нотатки */}
+          <div>
+            <label className="block text-xs font-bold text-gray-800 mb-1.5">
+              Нотатки про самопочуття
+            </label>
+            <textarea
+              rows={2}
+              value={formState.notes}
+              onChange={(e) => setFormState({ ...formState, notes: e.target.value })}
+              placeholder="Додаткові спостереження..."
+              className="w-full px-3.5 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-blue-500"
             />
           </div>
 
-          <button
-            type="submit"
-            className="btn-animate flex items-center gap-2 px-5 py-2 bg-[#2563eb] hover:bg-blue-700 text-white text-sm font-medium rounded-xl cursor-pointer"
-          >
-            <Save size={16} />
-            {savedNotice ? 'Збережено!' : 'Записати день'}
-          </button>
-        </div>
-      </form>
+          <div className="flex justify-end pt-1">
+            <button
+              type="submit"
+              className="btn-animate px-5 py-2.5 bg-[#2563eb] hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-xs cursor-pointer"
+            >
+              Зберегти записи дня
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
