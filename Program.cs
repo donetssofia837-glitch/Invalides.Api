@@ -6,6 +6,13 @@ using PetTracker.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+        policy.WithOrigins("http://localhost:5173", "http://localhost:3000", "http://localhost:4200")
+              .AllowAnyHeader()
+              .AllowAnyMethod());
+});
 builder.Services.AddSingleton<JsonDataStore>();
 
 var jwt = builder.Configuration.GetSection("Jwt");
@@ -29,6 +36,7 @@ builder.Services.AddAuthorization();
 var app = builder.Build();
 
 app.UseStaticFiles();
+app.UseCors("Frontend");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

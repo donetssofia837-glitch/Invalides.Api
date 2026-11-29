@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PetTracker.Models;
 using PetTracker.Services;
@@ -12,11 +14,120 @@ public class PetsController : ControllerBase
 
     public PetsController(JsonDataStore store) => _store = store;
 
-    // GET /api/pets
+    private int? CurrentUserId =>
+        int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
+
+    // GET /api/pets  або  /api/pets?search=рекс  (публічний)
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Pet>>> GetPets()
+    public async Task<ActionResult<IEnumerable<PetListItemDto>>> GetPets([FromQuery] string? search)
     {
-        var pets = await _store.ReadAsync(d => d.Pets.OrderBy(p => p.Name).ToList());
-        return Ok(pets);
+        var pets = await _store.ReadAsync(d => d.Pets.ToList());
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            pets = pets
+                .Where(p => p.Name.Contains(term, StringComparison.CurrentCultureIgnoreCase))
+                .ToList();
+        }
+
+        return Ok(pets.OrderBy(p => p.Name).Select(p => new PetListItemDto(
+            p.Id, p.Name, p.PhotoUrl, p.Age,
+            p.Diet, p.Allergies, p.Diseases, p.GeneralInfo, p.UserId)));
     }
+
+    // GET /api/pets/5  (публічний)
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<PetDetailDto>> GetPet(int id)
+    {
+        var pet = await _store.ReadAsync(d => d.Pets.FirstOrDefault(p => p.Id == id));
+        return pet is null ? NotFound() : Ok(ToDetailDto(pet));
+    }
+
+    // POST /api/pets  (тільки авторизований)
+    [Authorize]
+    [HttpPost]
+    public async Task<ActionResult<PetDetailDto>> CreatePet(PetCreateDto dto)
+    {
+        var userId = CurrentUserId;
+
+        var pet = await _store.WriteAsync(d =>
+        {
+            var p = new Pet
+            {
+                Id = d.NextPetId++,
+                Name = dto.Name.Trim(),
+                Age = dto.Age,
+                Diet = dto.Diet,
+                Allergies = dto.Allergies,
+                Diseases = dto.Diseases,
+                GeneralInfo = dto.GeneralInfo,
+                PhotoUrl = dto.PhotoUrl,
+                UserId = userId
+            };
+            d.Pets.Add(p);
+            return p;
+        });
+
+        return CreatedAtAction(nameof(GetPet), new { id = pet.Id }, ToDetailDto(pet));
+    }
+
+    // PUT /api/pets/5  (тільки власник)
+    [Authorize]
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<PetDetailDto>> UpdatePet(int id, PetUpdateDto dto)
+    {
+        var userId = CurrentUserId;
+
+        var (status, pet) = await _store.WriteAsync(d =>
+        {
+            var p = d.Pets.FirstOrDefault(x => x.Id == id);
+            if (p is null) return ("notfound", (Pet?)null);
+            if (userId is null || p.UserId != userId) return ("forbid", (Pet?)null);
+
+            p.Name = dto.Name.Trim();
+            p.Age = dto.Age;
+            p.Diet = dto.Diet;
+            p.Allergies = dto.Allergies;
+            p.Diseases = dto.Diseases;
+            p.GeneralInfo = dto.GeneralInfo;
+            return ("ok", p);
+        });
+
+        return status switch
+        {
+            "notfound" => NotFound(),
+            "forbid" => Forbid(),
+            _ => Ok(ToDetailDto(pet!))
+        };
+    }
+
+    // DELETE /api/pets/5  (тільки власник)
+    [Authorize]
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeletePet(int id)
+    {
+        var userId = CurrentUserId;
+
+        var status = await _store.WriteAsync(d =>
+        {
+            var p = d.Pets.FirstOrDefault(x => x.Id == id);
+            if (p is null) return "notfound";
+            if (userId is null || p.UserId != userId) return "forbid";
+
+            d.Pets.Remove(p);
+            return "ok";
+        });
+
+        return status switch
+        {
+            "notfound" => NotFound(),
+            "forbid" => Forbid(),
+            _ => NoContent()
+        };
+    }
+
+    private static PetDetailDto ToDetailDto(Pet p) => new(
+        p.Id, p.Name, p.PhotoUrl, p.Age,
+        p.Diet, p.Allergies, p.Diseases, p.GeneralInfo, p.UserId);
 }
