@@ -3,13 +3,19 @@ import { Image as ImageIcon, CheckSquare, Square, Trash2 } from 'lucide-react';
 
 export default function PetCard({ pet, isDeleteMode, onDelete, onOpenDetails }) {
   return (
-    <div className="relative bg-white rounded-2xl shadow-sm border border-gray-200/80 overflow-hidden flex flex-col transition-all hover:shadow-md">
+    <div
+      onClick={() => !isDeleteMode && onOpenDetails(pet)}
+      className="group relative bg-white rounded-2xl shadow-sm border border-gray-200/80 overflow-hidden flex flex-col transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 cursor-pointer"
+    >
       {/* Кнопка видалення в режимі редагування */}
       {isDeleteMode && (
         <button
           type="button"
-          onClick={() => onDelete(pet.id)}
-          className="absolute top-2.5 right-2.5 z-10 p-2 bg-red-500 hover:bg-red-600 text-white rounded-xl shadow-md transition-transform hover:scale-105"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete(pet.id);
+          }}
+          className="btn-animate absolute top-2.5 right-2.5 z-10 p-2 bg-red-500 hover:bg-red-600 text-white rounded-xl shadow-md"
           title="Видалити тварину"
         >
           <Trash2 size={16} />
@@ -20,7 +26,11 @@ export default function PetCard({ pet, isDeleteMode, onDelete, onOpenDetails }) 
       <div className={`${pet.headerBg} p-3.5 m-2 rounded-xl flex items-center gap-3.5`}>
         <div className="w-16 h-16 bg-white/70 rounded-xl flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
           {pet.image ? (
-            <img src={pet.image} alt={pet.name} className="w-full h-full object-cover" />
+            <img
+              src={pet.image}
+              alt={pet.name}
+              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
           ) : (
             <ImageIcon className="text-gray-400" size={30} />
           )}
@@ -32,8 +42,7 @@ export default function PetCard({ pet, isDeleteMode, onDelete, onOpenDetails }) 
 
       {/* Тіло картки з різними графіками під кожну категорію */}
       <div className="p-4 pt-2 flex-1 flex flex-col justify-between">
-        
-        {/* 1. ДОМАШНІ (Кіт, пес): Хвилястий графік прогулянок/ігор + Стовпчаста діаграма сну */}
+        {/* 1. ДОМАШНІ (Кіт, пес) */}
         {pet.category === 'Домашні' && (
           <div className="grid grid-cols-2 gap-3 mb-4">
             <div>
@@ -57,7 +66,10 @@ export default function PetCard({ pet, isDeleteMode, onDelete, onOpenDetails }) 
                 />
               </svg>
               <div className="flex justify-between text-[10px] text-gray-400 mt-1">
-                <span>Пн</span><span>Ср</span><span>Пт</span><span>{pet.metric1 || '3.5 км'}</span>
+                <span>Пн</span>
+                <span>Чт</span>
+                <span>Нд</span>
+                <span>{pet.metric1 || '1.8 км (ігри)'}</span>
               </div>
             </div>
 
@@ -71,19 +83,21 @@ export default function PetCard({ pet, isDeleteMode, onDelete, onOpenDetails }) 
                 <div className="w-1/5 bg-blue-200 h-[40%] rounded-t"></div>
               </div>
               <div className="flex justify-between text-[10px] text-gray-400 mt-1">
-                <span>0</span><span>50</span><span>{pet.metric2 || '14 год'}</span>
+                <span>0</span>
+                <span>50</span>
+                <span>{pet.metric2 || '15 год/добу'}</span>
               </div>
             </div>
           </div>
         )}
 
-        {/* 2. ЕКЗОТИЧНІ (Лисиця, тхір, ігуана, змія): Графік вологості + Шкала чистоти тераріуму */}
+        {/* 2. ЕКЗОТИЧНІ */}
         {pet.category === 'Екзотичні' && (
           <div className="space-y-3.5 mb-4">
             <div>
               <div className="flex justify-between text-[11px] font-bold text-gray-800 mb-1">
                 <span>Вологість тераріуму</span>
-                <span className="text-amber-600 font-semibold">{pet.metric1 || '75%'}</span>
+                <span className="text-amber-600 font-semibold">{pet.metric1 || '75% вологість'}</span>
               </div>
               <svg viewBox="0 0 120 26" className="w-full h-7 overflow-visible">
                 <defs>
@@ -112,7 +126,7 @@ export default function PetCard({ pet, isDeleteMode, onDelete, onOpenDetails }) 
               </div>
               <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
                 <div
-                  className="bg-amber-500 h-full rounded-full"
+                  className="bg-amber-500 h-full rounded-full transition-all duration-500"
                   style={{ width: `${pet.cleanliness ?? 94}%` }}
                 ></div>
               </div>
@@ -120,7 +134,7 @@ export default function PetCard({ pet, isDeleteMode, onDelete, onOpenDetails }) 
           </div>
         )}
 
-        {/* 3. РИБИ: Графік стабільності температури + Сегментована шкала чистоти акваріума */}
+        {/* 3. РИБИ */}
         {pet.category === 'Риби' && (
           <div className="space-y-3.5 mb-4">
             <div>
@@ -150,7 +164,7 @@ export default function PetCard({ pet, isDeleteMode, onDelete, onOpenDetails }) 
                 {[20, 40, 60, 80, 95].map((step) => (
                   <div
                     key={step}
-                    className={`rounded-full ${
+                    className={`rounded-full transition-colors duration-300 ${
                       (pet.cleanliness ?? 98) >= step ? 'bg-cyan-500' : 'bg-gray-200'
                     }`}
                   ></div>
@@ -160,13 +174,13 @@ export default function PetCard({ pet, isDeleteMode, onDelete, onOpenDetails }) 
           </div>
         )}
 
-        {/* 4. ГРИЗУНИ (Щури, хом'яки, шиншили, морські свинки): Стовпчики нічного бігу + Прогрес чистоти клітки */}
+        {/* 4. ГРИЗУНИ */}
         {pet.category === 'Гризуни' && (
           <div className="space-y-3.5 mb-4">
             <div>
               <div className="flex justify-between text-[11px] font-bold text-gray-800 mb-1.5">
-                <span>Біг у колесі (ніч)</span>
-                <span className="text-purple-600 font-semibold">{pet.metric1 || '3.2 км'}</span>
+                <span>Біг у колесі (за ніч)</span>
+                <span className="text-purple-600 font-semibold">{pet.metric1 || '3.2 км у колесі'}</span>
               </div>
               <div className="h-8 flex items-end gap-1.5">
                 <div className="w-1/6 bg-purple-200 h-[40%] rounded-t"></div>
@@ -185,7 +199,7 @@ export default function PetCard({ pet, isDeleteMode, onDelete, onOpenDetails }) 
               </div>
               <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
                 <div
-                  className="bg-purple-500 h-full rounded-full"
+                  className="bg-purple-500 h-full rounded-full transition-all duration-500"
                   style={{ width: `${pet.cleanliness ?? 85}%` }}
                 ></div>
               </div>
@@ -193,7 +207,7 @@ export default function PetCard({ pet, isDeleteMode, onDelete, onOpenDetails }) 
           </div>
         )}
 
-        {/* 5. ПТАХИ (Папуги тощо): Шкала польотів + Чекліст чистоти клітки як на макеті */}
+        {/* 5. ПТАХИ */}
         {pet.category === 'Птахи' && (
           <div className="space-y-3 mb-4">
             <div>
@@ -235,11 +249,14 @@ export default function PetCard({ pet, isDeleteMode, onDelete, onOpenDetails }) 
           </div>
         )}
 
-        {/* Кнопка "Більше" */}
+        {/* Кнопка "Більше" з анімацією при натисканні */}
         <button
           type="button"
-          onClick={() => onOpenDetails(pet)}
-          className="w-full py-2 bg-slate-50 hover:bg-blue-50 text-blue-600 font-semibold text-xs rounded-xl border border-slate-200/70 transition-colors mt-auto"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenDetails(pet);
+          }}
+          className="btn-animate w-full py-2 bg-slate-50 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 text-blue-600 font-semibold text-xs rounded-xl border border-slate-200/70 mt-auto cursor-pointer"
         >
           Більше
         </button>
