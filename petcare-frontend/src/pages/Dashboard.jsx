@@ -10,6 +10,9 @@ import {
   Upload,
   CalendarDays,
   Image as ImageIcon,
+  Loader2,
+  AlertTriangle,
+  SearchX,
 } from 'lucide-react';
 import PetCard from '../components/PetCard';
 import { fetchPetById } from '../api/api';
@@ -37,8 +40,8 @@ export default function Dashboard({
   const navigate = useNavigate();
   const [selectedPet, setSelectedPet] = useState(null);
   const [isDetailsLoading, setIsDetailsLoading] = useState(false);
+  const [modalError, setModalError] = useState('');
 
-  // Стан форми додавання тварини (відповідає PetCreateDto у бекенді)
   const [name, setName] = useState('');
   const [category, setCategory] = useState('Домашні');
   const [healthStatus, setHealthStatus] = useState('Здоровий');
@@ -54,9 +57,9 @@ export default function Dashboard({
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
 
-  // Відкриття модального вікна + підвантаження актуальних даних з GET /api/pets/{id}
   const handleOpenPetModal = async (pet) => {
     setSelectedPet(pet);
+    setModalError('');
 
     if (!String(pet.id).startsWith('demo-')) {
       setIsDetailsLoading(true);
@@ -65,15 +68,14 @@ export default function Dashboard({
         if (freshPet) {
           setSelectedPet((prev) => (prev?.id === pet.id ? freshPet : prev));
         }
-      } catch {
-        // Якщо запит не вдався, залишаємо вже завантажені дані картки
+      } catch (err) {
+        setModalError(err.message || 'Не вдалося завантажити актуальні дані тварини.');
       } finally {
         setIsDetailsLoading(false);
       }
     }
   };
 
-  // Перехід у календар/трекер для обраної тварини
   const handleOpenTracker = (pet) => {
     setSelectedPet(null);
     navigate('/tracker', { state: { selectedPetName: pet.name } });
@@ -131,15 +133,23 @@ export default function Dashboard({
         )}
       </div>
 
+      {/* Оформлений блок помилки API */}
       {error && (
-        <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
-          {error}
+        <div className="animate-modal mb-5 p-4 rounded-2xl bg-red-50 border border-red-200 flex items-start gap-3 text-red-800">
+          <AlertTriangle className="text-red-600 shrink-0 mt-0.5" size={20} />
+          <div>
+            <p className="text-sm font-bold">Виникла помилка під час роботи з сервером</p>
+            <p className="text-xs text-red-700 mt-0.5">{error}</p>
+          </div>
         </div>
       )}
 
+      {/* Спінер під час завантаження даних з API */}
       {isLoading ? (
-        <div className="bg-white rounded-2xl border border-gray-200 p-10 text-center text-gray-500">
-          Завантаження списку тварин...
+        <div className="bg-white rounded-2xl border border-gray-200 p-14 flex flex-col items-center justify-center text-center shadow-2xs">
+          <Loader2 className="animate-spin text-blue-600 mb-3" size={34} />
+          <p className="text-sm font-semibold text-gray-800">Завантаження профілів тварин...</p>
+          <p className="text-xs text-gray-400 mt-1">Отримуємо актуальні дані з сервера</p>
         </div>
       ) : pets.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
@@ -154,12 +164,19 @@ export default function Dashboard({
           ))}
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-gray-200 p-10 text-center text-gray-500">
-          Тварин не знайдено. Спробуйте змінити пошуковий запит або додайте нову тварину.
+        /* Стан "Тварину не знайдено" */
+        <div className="animate-modal bg-white rounded-2xl border border-gray-200 p-12 flex flex-col items-center justify-center text-center shadow-2xs">
+          <div className="w-12 h-12 rounded-2xl bg-gray-100 text-gray-400 flex items-center justify-center mb-3">
+            <SearchX size={26} />
+          </div>
+          <h3 className="text-base font-bold text-gray-900">Тварину не знайдено</h3>
+          <p className="text-xs text-gray-500 max-w-sm mt-1">
+            За вашим запитом не знайдено жодної тварини. Перевірте правильність написання клички або додайте нову тварину.
+          </p>
         </div>
       )}
 
-      {/* Спливаюче модальне вікно (Pop-up): фото ліворуч, деталі з бекенду праворуч + кнопка "Відкрити трекер" */}
+      {/* Спливаюче модальне вікно (Pop-up) */}
       {selectedPet && (
         <div
           onClick={() => setSelectedPet(null)}
@@ -169,15 +186,15 @@ export default function Dashboard({
             onClick={(e) => e.stopPropagation()}
             className="animate-modal bg-white rounded-2xl shadow-2xl border border-gray-100 w-full max-w-2xl overflow-hidden"
           >
-            {/* Верхня смуга з кнопкою закриття */}
             <div className={`${selectedPet.headerBg || 'bg-blue-50'} px-6 py-3.5 flex items-center justify-between border-b border-gray-100`}>
               <div className="flex items-center gap-2.5">
                 <span className="text-xs font-semibold uppercase tracking-wider text-gray-600">
                   Картка профілю тварини
                 </span>
                 {isDetailsLoading && (
-                  <span className="text-[11px] text-blue-600 bg-white/80 px-2 py-0.5 rounded-full">
-                    Оновлення...
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-blue-700 bg-white/90 px-2.5 py-0.5 rounded-full shadow-2xs">
+                    <Loader2 className="animate-spin" size={12} />
+                    Завантаження з API...
                   </span>
                 )}
               </div>
@@ -191,9 +208,15 @@ export default function Dashboard({
               </button>
             </div>
 
-            {/* Основний контент: Ліворуч фото, Праворуч характеристики */}
+            {modalError && (
+              <div className="mx-6 mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center gap-2 text-xs text-amber-800">
+                <AlertTriangle size={15} className="text-amber-600 shrink-0" />
+                <span>{modalError}</span>
+              </div>
+            )}
+
             <div className="p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-              {/* ЛІВА КОЛОНКА: Фото */}
+              {/* Ліворуч: Фото */}
               <div className="md:col-span-5 flex flex-col items-center">
                 <div className={`w-full aspect-square rounded-2xl ${selectedPet.headerBg || 'bg-gray-100'} p-2 shadow-inner overflow-hidden flex items-center justify-center`}>
                   {selectedPet.image ? (
@@ -220,7 +243,7 @@ export default function Dashboard({
                 </span>
               </div>
 
-              {/* ПРАВА КОЛОНКА: Кличка, Вік, Дієта, Алергії, Хвороби, Загальна інформація */}
+              {/* Праворуч: деталі */}
               <div className="md:col-span-7 flex flex-col justify-between space-y-3">
                 <div>
                   <h2 className="text-2xl font-bold text-gray-900">{selectedPet.name}</h2>
@@ -276,7 +299,6 @@ export default function Dashboard({
                   </div>
                 </div>
 
-                {/* Кнопки дій: Відкрити трекер + Закрити */}
                 <div className="flex items-center gap-3 pt-3">
                   <button
                     type="button"
@@ -301,7 +323,7 @@ export default function Dashboard({
         </div>
       )}
 
-      {/* МОДАЛЬНЕ ВІКНО ДОДАВАННЯ ТВАРИНИ */}
+      {/* Модальне вікно додавання нової тварини */}
       {isAddModalOpen && (
         <div
           onClick={onCloseAddModal}
@@ -500,8 +522,9 @@ export default function Dashboard({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="btn-animate px-4 py-2 text-sm font-medium bg-[#2563eb] hover:bg-blue-700 disabled:opacity-60 text-white rounded-xl cursor-pointer"
+                  className="btn-animate flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#2563eb] hover:bg-blue-700 disabled:opacity-60 text-white rounded-xl cursor-pointer"
                 >
+                  {submitting && <Loader2 className="animate-spin" size={15} />}
                   {submitting ? 'Збереження...' : 'Зберегти'}
                 </button>
               </div>

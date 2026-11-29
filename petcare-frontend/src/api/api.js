@@ -67,6 +67,20 @@ export function mapBackendPetToUi(pet) {
 }
 
 async function parseResponse(response) {
+  if (!response.ok) {
+    if (response.status === 401) {
+      throw new Error('Потрібна авторизація. Натисніть «Увійти в акаунт» у меню зліва.');
+    }
+    if (response.status === 404) {
+      throw new Error('Тварину не знайдено. Можливо, її вже було видалено.');
+    }
+    const message =
+      (typeof data === 'string' && data) ||
+      data?.message ||
+      data?.title ||
+      `Помилка сервера (${response.status})`;
+    throw new Error(message);
+  }
   if (response.status === 204) return null;
   const text = await response.text();
   let data = null;

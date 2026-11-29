@@ -11,6 +11,8 @@ import {
   Thermometer,
   Sparkles,
   HeartPulse,
+  Loader2,
+  AlertTriangle,
 } from 'lucide-react';
 import { saveTrackerLog } from '../api/api';
 
@@ -27,7 +29,6 @@ const MONTHS_UA = [
 
 const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
 
-// Налаштування полів під кожну категорію
 const CATEGORY_TRACKER_CONFIG = {
   'Домашні': {
     defaultFeedings: [
@@ -145,6 +146,17 @@ function normalizeDayData(raw, category = 'Домашні', pet = null) {
   };
 }
 
+// Визначення статусу виконання дій дня: 'completed' (зелений) або 'pending' (сірий)
+function getDayExecutionStatus(dayRecord, isSick) {
+  if (!dayRecord) return 'pending';
+  const tasks = [
+    ...(Array.isArray(dayRecord.feedings) ? dayRecord.feedings : []),
+    ...(isSick && Array.isArray(dayRecord.meds) ? dayRecord.meds : []),
+  ];
+  const anyDone = tasks.some((t) => Boolean(t.done));
+  return anyDone ? 'completed' : 'pending';
+}
+
 const STORAGE_KEY = 'petcare_tracker_logs_v3';
 
 function loadSavedTrackerLogs() {
@@ -194,7 +206,9 @@ export default function PetTracker({ pets = [] }) {
 
   const [newFeed, setNewFeed] = useState('');
   const [newMed, setNewMed] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
+  const [trackerError, setTrackerError] = useState('');
 
   const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
   const currentPetLogs = allPetLogs[selectedPetName] || {};
@@ -205,6 +219,7 @@ export default function PetTracker({ pets = [] }) {
     const existing = logsMap[petName]?.[mKey]?.[day];
     setFormState(normalizeDayData(existing, targetPet?.category || 'Домашні', targetPet));
     setSavedNotice(false);
+    setTrackerError('');
   };
 
   useEffect(() => {
@@ -226,10 +241,14 @@ export default function PetTracker({ pets = [] }) {
   const syncWithApi = async (petObj, mKey, day, stateToSend) => {
     const dateKey = `${mKey}-${String(day).padStart(2, '0')}`;
     if (petObj && !String(petObj.id).startsWith('demo-')) {
+      setIsSaving(true);
+      setTrackerError('');
       try {
         await saveTrackerLog(petObj.id, dateKey, stateToSend);
-      } catch {
-        // Зберігаємо локально, якщо сервер недоступний
+      } catch (err) {
+        setTrackerError(err.message || 'Не вдалося синхронізувати зміни з сервером (збережено локально).');
+      } finally {
+        setIsSaving(false);
       }
     }
   };
@@ -358,8 +377,15 @@ export default function PetTracker({ pets = [] }) {
         </div>
       </div>
 
+      {trackerError && (
+        <div className="animate-modal mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex items-center gap-2.5 text-xs text-amber-800">
+          <AlertTriangle size={16} className="text-amber-600 shrink-0" />
+          <span>{trackerError}</span>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Календар */}
+        {/* Сітка місяця (1–31 число) зі статусами виконання дій (зелені / сірі позначки) */}
         <div className="lg:col-span-5 bg-white rounded-2xl border border-gray-200/80 p-5 shadow-2xs self-start">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-bold text-gray-900">
@@ -396,12 +422,18 @@ export default function PetTracker({ pets = [] }) {
             {Array.from({ length: daysInMonth }).map((_, idx) => {
               const day = idx + 1;
               const isSelected = day === selectedDay;
-              const hasRecords = Boolean(monthLogs[day]);
+              const status = getDayExecutionStatus(monthLogs[day], isSick);
+
               return (
                 <button
                   key={day}
                   type="button"
                   onClick={() => handleDayClick(day)}
+                  title={
+                    status === 'completed'
+                      ? 'Дії виконано'
+                      : 'Дії ще не виконано'
+                  }
                   className={`btn-animate relative h-10 rounded-xl font-medium flex flex-col items-center justify-center cursor-pointer ${
                     isSelected
                       ? 'bg-[#2563eb] text-white shadow-xs'
@@ -409,16 +441,33 @@ export default function PetTracker({ pets = [] }) {
                   }`}
                 >
                   <span>{day}</span>
-                  {hasRecords && (
-                    <span
-                      className={`w-1.5 h-1.5 rounded-full mt-0.5 ${
-                        isSelected ? 'bg-white' : 'bg-emerald-500'
-                      }`}
-                    />
-                  )}
+                  {/* Статус виконання дій: зелена або сіра позначка */}
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full mt-0.5 ${
+                      status === 'completed'
+                        ? isSelected
+                          ? 'bg-emerald-200'
+                          : 'bg-emerald-500'
+                        : isSelected
+                        ? 'bg-blue-200'
+                        : 'bg-gray-300'
+                    }`}
+                  />
                 </button>
               );
             })}
+          </div>
+
+          {/* Легенда статусів сітки місяця */}
+          <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
+            <span className="flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
+              Дії виконано
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-gray-300 inline-block" />
+              Очікує виконання
+            </span>
           </div>
         </div>
 
@@ -434,14 +483,21 @@ export default function PetTracker({ pets = [] }) {
               </h2>
               <p className="text-xs text-gray-400">Показники догляду за обрану добу</p>
             </div>
-            {savedNotice && (
-              <span className="animate-modal flex items-center gap-1 text-xs font-semibold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-lg">
-                <CheckCircle2 size={14} /> Збережено
-              </span>
-            )}
+            <div className="flex items-center gap-2">
+              {isSaving && (
+                <span className="flex items-center gap-1.5 text-xs font-medium text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">
+                  <Loader2 className="animate-spin" size={13} /> Синхронізація...
+                </span>
+              )}
+              {savedNotice && !isSaving && (
+                <span className="animate-modal flex items-center gap-1 text-xs font-semibold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-lg">
+                  <CheckCircle2 size={14} /> Збережено
+                </span>
+              )}
+            </div>
           </div>
 
-          {/* 1. Годування (для всіх категорій, але зі своїм меню) */}
+          {/* 1. Годування */}
           <div>
             <label className="block text-xs font-bold text-gray-800 mb-2">
               Щоденні годування та раціон
@@ -479,7 +535,7 @@ export default function PetTracker({ pets = [] }) {
             </div>
           </div>
 
-          {/* 2. Випита вода (для всіх, крім риб) */}
+          {/* 2. Випита вода */}
           {categoryConfig.showWater && (
             <div>
               <label className="flex items-center gap-1.5 text-xs font-bold text-gray-800 mb-1.5">
@@ -497,7 +553,7 @@ export default function PetTracker({ pets = [] }) {
             </div>
           )}
 
-          {/* 3. Температура води (тільки для риб) */}
+          {/* 3. Температура води */}
           {categoryConfig.showWaterTemp && (
             <div>
               <label className="flex items-center gap-1.5 text-xs font-bold text-gray-800 mb-1.5">
@@ -516,7 +572,7 @@ export default function PetTracker({ pets = [] }) {
             </div>
           )}
 
-          {/* 4. Прийом ліків (ТІЛЬКИ якщо тварина хвора!) */}
+          {/* 4. Прийом ліків (тільки для хворих) */}
           {isSick && (
             <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200/80">
               <label className="flex items-center gap-1.5 text-xs font-bold text-rose-800 mb-2">
@@ -557,7 +613,7 @@ export default function PetTracker({ pets = [] }) {
             </div>
           )}
 
-          {/* 5. Активність / прогулянки (для всіх, крім риб) */}
+          {/* 5. Активність / прогулянки */}
           {categoryConfig.showActivity && (
             <div>
               <label className="flex items-center gap-1.5 text-xs font-bold text-gray-800 mb-1.5">
@@ -575,7 +631,7 @@ export default function PetTracker({ pets = [] }) {
             </div>
           )}
 
-          {/* 6. Чистота акваріума / вольєру / клітки (для риб, екзотичних, гризунів, птахів) */}
+          {/* 6. Чистота середовища */}
           {categoryConfig.showCleanliness && (
             <div>
               <label className="flex items-center justify-between text-xs font-bold text-gray-800 mb-1.5">
@@ -613,9 +669,11 @@ export default function PetTracker({ pets = [] }) {
           <div className="flex justify-end pt-1">
             <button
               type="submit"
-              className="btn-animate px-5 py-2.5 bg-[#2563eb] hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-xs cursor-pointer"
+              disabled={isSaving}
+              className="btn-animate flex items-center gap-2 px-5 py-2.5 bg-[#2563eb] hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold rounded-xl shadow-xs cursor-pointer"
             >
-              Зберегти записи дня
+              {isSaving && <Loader2 className="animate-spin" size={16} />}
+              {isSaving ? 'Збереження...' : 'Зберегти записи дня'}
             </button>
           </div>
         </form>
