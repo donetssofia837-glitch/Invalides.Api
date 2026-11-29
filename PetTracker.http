@@ -1,5 +1,28 @@
-@host = https://localhost:7267
+@host = http://localhost:5120
 
 ### Список тварин
 GET {{host}}/api/pets
-Accept: application/json
+
+### Реєстрація
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "name": "Оля", "email": "olya@test.com", "password": "123456" }
+
+### Повторна реєстрація (очікується 409)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "name": "Оля", "email": "olya@test.com", "password": "123456" }
+
+### Вхід
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "olya@test.com", "password": "123456" }
+
+### Неправильний пароль (очікується 401)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "olya@test.com", "password": "wrong" }

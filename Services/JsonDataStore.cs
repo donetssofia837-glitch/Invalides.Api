@@ -6,7 +6,9 @@ namespace PetTracker.Services;
 
 public class DataFile
 {
+    public List<User> Users { get; set; } = new();
     public List<Pet> Pets { get; set; } = new();
+    public int NextUserId { get; set; } = 1;
     public int NextPetId { get; set; } = 1;
 }
 
@@ -16,7 +18,7 @@ public class JsonDataStore
     {
         WriteIndented = true,
         PropertyNameCaseInsensitive = true,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping // кирилиця читабельна
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
 
     private readonly string _path;

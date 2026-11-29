@@ -25,4 +25,6 @@ public class Pet
 
     [MaxLength(2000)]
     public string? GeneralInfo { get; set; }
+
+    public int? UserId { get; set; }
 }
