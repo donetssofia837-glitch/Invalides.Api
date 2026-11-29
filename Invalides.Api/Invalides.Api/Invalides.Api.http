@@ -1,0 +1,72 @@
+@Invalides.Api_HostAddress = https://localhost:7172
+
+### 1. Реєстрація користувача A (повторно дасть 409, це нормально)
+POST {{Invalides.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "a@test.com", "password": "123456" }
+
+### 2. Реєстрація користувача B
+POST {{Invalides.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "b@test.com", "password": "123456" }
+
+### 3. Вхід A
+# @name loginA
+POST {{Invalides.Api_HostAddress}}/api/auth/lo`gin
+Content-Type: application/json
+
+{ "email": "a@test.com", "password": "123456" }
+
+### 4. Додавання тварини БЕЗ токена (очікується 401)
+POST {{Invalides.Api_HostAddress}}/api/pets
+Content-Type: multipart/form-data; boundary=B
+
+--B
+Content-Disposition: form-data; name="Name"
+
+Тестик
+--B
+Content-Disposition: form-data; name="Age"
+
+3
+--B--
+
+### 5. Додавання тварини ІЗ токеном A (очікується 201, у відповіді userId)
+# @name createPet
+POST {{Invalides.Api_HostAddress}}/api/pets
+Authorization: Bearer {{loginA.response.body.$.token}}
+Content-Type: multipart/form-data; boundary=B
+
+--B
+Content-Disposition: form-data; name="Name"
+
+Тестик
+--B
+Content-Disposition: form-data; name="Age"
+
+3
+--B--
+
+### 6. Вхід B
+# @name loginB
+POST {{Invalides.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "b@test.com", "password": "123456" }
+
+### 7. B видаляє тварину A (очікується 403)
+DELETE {{Invalides.Api_HostAddress}}/api/pets/{{createPet.response.body.$.id}}
+Authorization: Bearer {{loginB.response.body.$.token}}
+
+### 8. A редагує свою тварину (очікується 200)
+PUT {{Invalides.Api_HostAddress}}/api/pets/{{createPet.response.body.$.id}}
+Authorization: Bearer {{loginA.response.body.$.token}}
+Content-Type: application/json
+
+{ "name": "Тестик Оновлений", "age": 4, "diet": "Вологий корм" }
+
+### 9. A видаляє свою тварину (очікується 204)
+DELETE {{Invalides.Api_HostAddress}}/api/pets/{{createPet.response.body.$.id}}
+Authorization: Bearer {{loginA.response.body.$.token}}
