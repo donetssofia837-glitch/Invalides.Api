@@ -186,3 +186,24 @@ export async function fetchPetById(id) {
   const data = await parseResponse(response);
   return data ? mapBackendPetToUi(data) : null;
 }
+//апгрейд
+export async function saveTrackerLog(petId, dateKey, logData) {
+  const token = getToken();
+  const response = await fetch(`${API_BASE_URL}/api/pets/${petId}/tracker`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({
+      petId,
+      date: dateKey,
+      ...logData,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error('Помилка збереження даних трекера на сервері');
+  }
+  return response.json().catch(() => null);
+}
