@@ -5,6 +5,12 @@
       "Name": "Оля",
       "Email": "olya@test.com",
       "PasswordHash": "AQAAAAIAAYagAAAAEO2Z9QDNa/KzBGGWKSqx+CtSR580PaGCxpdHr+69JAXEJeJwhFEBmSqSmyY5X/C7CA=="
+    },
+    {
+      "Id": 2,
+      "Name": "Боб",
+      "Email": "bob@test.com",
+      "PasswordHash": "AQAAAAIAAYagAAAAELlIcExcgZyU9whoponpO2k5jRrnFS7HsppvQ/b49NGZV6MGT+nLC7vSBWPnMgdWSQ=="
     }
   ],
   "Pets": [
@@ -51,8 +57,30 @@
       "Diseases": null,
       "GeneralInfo": null,
       "UserId": 1
+    },
+    {
+      "Id": 8,
+      "Name": "Мурка",
+      "PhotoUrl": null,
+      "Age": 2,
+      "Diet": "Вологий корм",
+      "Allergies": "Риба",
+      "Diseases": null,
+      "GeneralInfo": null,
+      "UserId": 1
+    },
+    {
+      "Id": 9,
+      "Name": "Мурка",
+      "PhotoUrl": null,
+      "Age": 2,
+      "Diet": "Вологий корм",
+      "Allergies": "Риба",
+      "Diseases": null,
+      "GeneralInfo": null,
+      "UserId": 1
     }
   ],
-  "NextUserId": 2,
-  "NextPetId": 8
+  "NextUserId": 3,
+  "NextPetId": 11
 }
