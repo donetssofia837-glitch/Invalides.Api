@@ -1,0 +1,237 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|c:\\users\\sofia\\source\\repos\\invalides.api\\invalides.api\\controllers\\petscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|solutionrelative:invalides.api\\controllers\\petscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|c:\\users\\sofia\\source\\repos\\invalides.api\\invalides.api\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|solutionrelative:invalides.api\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|c:\\users\\sofia\\source\\repos\\invalides.api\\invalides.api\\controllers\\petcreatedto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|solutionrelative:invalides.api\\controllers\\petcreatedto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|c:\\users\\sofia\\source\\repos\\invalides.api\\invalides.api\\wwwroot\\images\\pets\\murka.jpg||{58961B49-13E0-48C0-9258-13CBC4D40279}",
+      "RelativeMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|solutionrelative:invalides.api\\wwwroot\\images\\pets\\murka.jpg||{58961B49-13E0-48C0-9258-13CBC4D40279}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|c:\\users\\sofia\\source\\repos\\invalides.api\\invalides.api\\models\\authdtos.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|solutionrelative:invalides.api\\models\\authdtos.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|c:\\users\\sofia\\source\\repos\\invalides.api\\invalides.api\\invalides.api.http||{5703B403-55E7-4C63-8C88-A8F52C7A45C5}",
+      "RelativeMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|solutionrelative:invalides.api\\invalides.api.http||{5703B403-55E7-4C63-8C88-A8F52C7A45C5}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|c:\\users\\sofia\\source\\repos\\invalides.api\\invalides.api\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|solutionrelative:invalides.api\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|c:\\users\\sofia\\source\\repos\\invalides.api\\invalides.api\\invalides.api.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|solutionrelative:invalides.api\\invalides.api.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|c:\\users\\sofia\\source\\repos\\invalides.api\\invalides.api\\data\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|solutionrelative:invalides.api\\data\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|c:\\users\\sofia\\source\\repos\\invalides.api\\invalides.api\\models\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|solutionrelative:invalides.api\\models\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|c:\\users\\sofia\\source\\repos\\invalides.api\\invalides.api\\models\\pet.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|solutionrelative:invalides.api\\models\\pet.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|c:\\users\\sofia\\source\\repos\\invalides.api\\invalides.api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|solutionrelative:invalides.api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|c:\\users\\sofia\\source\\repos\\invalides.api\\invalides.api\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{3288E135-B078-AF68-9E7A-73E83A019B34}|Invalides.Api\\Invalides.Api.csproj|solutionrelative:invalides.api\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 9,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{eefa5220-e298-11d0-8f78-00a0c9110057}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "Invalides.Api.http",
+              "DocumentMoniker": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Invalides.Api.http",
+              "RelativeDocumentMoniker": "Invalides.Api\\Invalides.Api.http",
+              "ToolTip": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Invalides.Api.http",
+              "RelativeToolTip": "Invalides.Api\\Invalides.Api.http",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAvAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003502|",
+              "WhenOpened": "2026-11-04T13:18:32.322Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "PetCreateDto.cs",
+              "DocumentMoniker": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Controllers\\PetCreateDto.cs",
+              "RelativeDocumentMoniker": "Invalides.Api\\Controllers\\PetCreateDto.cs",
+              "ToolTip": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Controllers\\PetCreateDto.cs",
+              "RelativeToolTip": "Invalides.Api\\Controllers\\PetCreateDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAAjAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-04T14:11:41.192Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "AuthController.cs",
+              "DocumentMoniker": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Controllers\\AuthController.cs",
+              "RelativeDocumentMoniker": "Invalides.Api\\Controllers\\AuthController.cs",
+              "ToolTip": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Controllers\\AuthController.cs",
+              "RelativeToolTip": "Invalides.Api\\Controllers\\AuthController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAADUAAAAZAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-04T16:57:36.784Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "Invalides.Api.csproj",
+              "DocumentMoniker": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Invalides.Api.csproj",
+              "RelativeDocumentMoniker": "Invalides.Api\\Invalides.Api.csproj",
+              "ToolTip": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Invalides.Api.csproj",
+              "RelativeToolTip": "Invalides.Api\\Invalides.Api.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-11-04T11:48:31.465Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "Pet.cs",
+              "DocumentMoniker": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Models\\Pet.cs",
+              "RelativeDocumentMoniker": "Invalides.Api\\Models\\Pet.cs",
+              "ToolTip": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Models\\Pet.cs",
+              "RelativeToolTip": "Invalides.Api\\Models\\Pet.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACYAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-04T11:48:13.797Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "AuthDtos.cs",
+              "DocumentMoniker": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Models\\AuthDtos.cs",
+              "RelativeDocumentMoniker": "Invalides.Api\\Models\\AuthDtos.cs",
+              "ToolTip": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Models\\AuthDtos.cs",
+              "RelativeToolTip": "Invalides.Api\\Models\\AuthDtos.cs",
+              "ViewState": "AgIAADsAAAAAAAAAAAAAADsAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-04T16:55:42.135Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "User.cs",
+              "DocumentMoniker": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Models\\User.cs",
+              "RelativeDocumentMoniker": "Invalides.Api\\Models\\User.cs",
+              "ToolTip": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Models\\User.cs",
+              "RelativeToolTip": "Invalides.Api\\Models\\User.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-04T16:54:35.237Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "AppDbContext.cs",
+              "DocumentMoniker": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Data\\AppDbContext.cs",
+              "RelativeDocumentMoniker": "Invalides.Api\\Data\\AppDbContext.cs",
+              "ToolTip": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Data\\AppDbContext.cs",
+              "RelativeToolTip": "Invalides.Api\\Data\\AppDbContext.cs",
+              "ViewState": "AgIAAAkAAADAzMzMzMw1wA4AAAAjAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-04T11:49:13.815Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "PetsController.cs",
+              "DocumentMoniker": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Controllers\\PetsController.cs",
+              "RelativeDocumentMoniker": "Invalides.Api\\Controllers\\PetsController.cs",
+              "ToolTip": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Controllers\\PetsController.cs",
+              "RelativeToolTip": "Invalides.Api\\Controllers\\PetsController.cs",
+              "ViewState": "AgIAAA4AAAAAl5mZmVk6wMoAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-04T13:08:51.589Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Program.cs",
+              "RelativeDocumentMoniker": "Invalides.Api\\Program.cs",
+              "ToolTip": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Program.cs",
+              "RelativeToolTip": "Invalides.Api\\Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAEUAAAAmAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-04T11:54:45.274Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "murka.jpg",
+              "DocumentMoniker": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\wwwroot\\images\\pets\\murka.jpg",
+              "RelativeDocumentMoniker": "Invalides.Api\\wwwroot\\images\\pets\\murka.jpg",
+              "ToolTip": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\wwwroot\\images\\pets\\murka.jpg",
+              "RelativeToolTip": "Invalides.Api\\wwwroot\\images\\pets\\murka.jpg",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001533|",
+              "WhenOpened": "2026-11-11T12:21:19.865Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\appsettings.json",
+              "RelativeDocumentMoniker": "Invalides.Api\\appsettings.json",
+              "ToolTip": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\appsettings.json",
+              "RelativeToolTip": "Invalides.Api\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAKAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-11-04T11:52:28.632Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "launchSettings.json",
+              "DocumentMoniker": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Properties\\launchSettings.json",
+              "RelativeDocumentMoniker": "Invalides.Api\\Properties\\launchSettings.json",
+              "ToolTip": "C:\\Users\\sofia\\source\\repos\\Invalides.Api\\Invalides.Api\\Properties\\launchSettings.json",
+              "RelativeToolTip": "Invalides.Api\\Properties\\launchSettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-11-04T17:07:21.397Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
