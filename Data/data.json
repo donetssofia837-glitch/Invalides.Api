@@ -1,0 +1,86 @@
+{
+  "Users": [
+    {
+      "Id": 1,
+      "Name": "Оля",
+      "Email": "olya@test.com",
+      "PasswordHash": "AQAAAAIAAYagAAAAEO2Z9QDNa/KzBGGWKSqx+CtSR580PaGCxpdHr+69JAXEJeJwhFEBmSqSmyY5X/C7CA=="
+    },
+    {
+      "Id": 2,
+      "Name": "Боб",
+      "Email": "bob@test.com",
+      "PasswordHash": "AQAAAAIAAYagAAAAELlIcExcgZyU9whoponpO2k5jRrnFS7HsppvQ/b49NGZV6MGT+nLC7vSBWPnMgdWSQ=="
+    }
+  ],
+  "Pets": [
+    {
+      "Id": 1,
+      "Name": "Барсик",
+      "PhotoUrl": "/images/barsik.jpg",
+      "Age": 3,
+      "Diet": "Сухий корм 2 рази на день",
+      "Allergies": "Курка",
+      "Diseases": null,
+      "GeneralInfo": "Спокійний кіт, любить спати на підвіконні.",
+      "UserId": null
+    },
+    {
+      "Id": 2,
+      "Name": "Рекс",
+      "PhotoUrl": "/images/rex.jpg",
+      "Age": 5,
+      "Diet": "Натуральна їжа: м'ясо, крупи",
+      "Allergies": null,
+      "Diseases": "Артрит",
+      "GeneralInfo": "Німецька вівчарка, потребує довгих прогулянок.",
+      "UserId": null
+    },
+    {
+      "Id": 3,
+      "Name": "Луна",
+      "PhotoUrl": "/images/luna.jpg",
+      "Age": 1,
+      "Diet": "Корм для цуценят, 3 рази на день",
+      "Allergies": "Зернові",
+      "Diseases": null,
+      "GeneralInfo": "Активна, дуже грайлива.",
+      "UserId": null
+    },
+    {
+      "Id": 7,
+      "Name": "Мурка",
+      "PhotoUrl": "/images/pets/cd81a7edad044c979cbbd51b2eaf9595.jpg",
+      "Age": 2,
+      "Diet": "Вологий корм",
+      "Allergies": "Риба",
+      "Diseases": null,
+      "GeneralInfo": null,
+      "UserId": 1
+    },
+    {
+      "Id": 8,
+      "Name": "Мурка",
+      "PhotoUrl": null,
+      "Age": 2,
+      "Diet": "Вологий корм",
+      "Allergies": "Риба",
+      "Diseases": null,
+      "GeneralInfo": null,
+      "UserId": 1
+    },
+    {
+      "Id": 9,
+      "Name": "Мурка",
+      "PhotoUrl": null,
+      "Age": 2,
+      "Diet": "Вологий корм",
+      "Allergies": "Риба",
+      "Diseases": null,
+      "GeneralInfo": null,
+      "UserId": 1
+    }
+  ],
+  "NextUserId": 3,
+  "NextPetId": 11
+}

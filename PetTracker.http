@@ -1,0 +1,79 @@
+@host = http://localhost:5120
+
+### Вхід (отримати токен)
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "olya@test.com", "password": "123456" }
+
+### Список
+GET {{host}}/api/pets
+
+### Пошук
+GET {{host}}/api/pets?search=рекс
+
+### Деталі
+GET {{host}}/api/pets/2
+
+### Деталі (404)
+GET {{host}}/api/pets/999
+
+### Створити без токена (401)
+POST {{host}}/api/pets
+Content-Type: application/json
+
+{ "name": "Тест", "age": 1 }
+
+### Створити з токеном (201)
+# @name createPet
+POST {{host}}/api/pets
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{ "name": "Мурка", "age": 2, "diet": "Вологий корм", "allergies": "Риба" }
+
+### Редагувати свою (200)
+PUT {{host}}/api/pets/{{createPet.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{ "name": "Мурка", "age": 3, "diet": "Сухий корм" }
+
+### Редагувати чужу, сидер (403)
+PUT {{host}}/api/pets/1
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{ "name": "Барсик", "age": 4 }
+
+### Видалити свою (204)
+DELETE {{host}}/api/pets/{{createPet.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Завантажити фото (200)
+POST {{host}}/api/pets/{{createPet.response.body.$.id}}/photo
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: multipart/form-data; boundary=----PetBoundary
+
+------PetBoundary
+Content-Disposition: form-data; name="photo"; filename="test.jpg"
+Content-Type: image/jpeg
+
+< ./test.jpg
+------PetBoundary--
+
+### Неприпустимий формат (400): файл test.txt
+POST {{host}}/api/pets/{{createPet.response.body.$.id}}/photo
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: multipart/form-data; boundary=----PetBoundary
+
+------PetBoundary
+Content-Disposition: form-data; name="photo"; filename="test.txt"
+Content-Type: text/plain
+
+< ./test.txt
+------PetBoundary--
+
+### Фото без токена (401)
+POST {{host}}/api/pets/1/photo
