@@ -11,9 +11,13 @@ namespace PetTracker.Controllers;
 public class PetsController : ControllerBase
 {
     private readonly JsonDataStore _store;
+    private readonly PhotoService _photos;
 
-    public PetsController(JsonDataStore store) => _store = store;
-
+    public PetsController(JsonDataStore store, PhotoService photos)
+{
+    _store = store;
+    _photos = photos;
+}
     private int? CurrentUserId =>
         int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
 
@@ -101,33 +105,60 @@ public class PetsController : ControllerBase
             _ => Ok(ToDetailDto(pet!))
         };
     }
+// POST /api/pets/5/photo  (multipart/form-data, тільки власник)
+[Authorize]
+[HttpPost("{id:int}/photo")]
+[Consumes("multipart/form-data")]
+public async Task<ActionResult<PetDetailDto>> UploadPhoto(
+    int id, IFormFile photo, CancellationToken ct)
+{
+    var userId = CurrentUserId;
 
-    // DELETE /api/pets/5  (тільки власник)
-    [Authorize]
-    [HttpDelete("{id:int}")]
-    public async Task<IActionResult> DeletePet(int id)
+    var existing = await _store.ReadAsync(d => d.Pets.FirstOrDefault(p => p.Id == id));
+    if (existing is null) return NotFound();
+    if (userId is null || existing.UserId != userId) return Forbid();
+
+    var (url, error) = await _photos.SaveAsync(photo, ct);
+    if (error is not null) return BadRequest(new { error });
+
+    var oldUrl = existing.PhotoUrl;
+    var pet = await _store.WriteAsync(d =>
     {
-        var userId = CurrentUserId;
+        var p = d.Pets.First(x => x.Id == id);
+        p.PhotoUrl = url;
+        return p;
+    });
 
-        var status = await _store.WriteAsync(d =>
-        {
-            var p = d.Pets.FirstOrDefault(x => x.Id == id);
-            if (p is null) return "notfound";
-            if (userId is null || p.UserId != userId) return "forbid";
+    _photos.Delete(oldUrl);
+    return Ok(ToDetailDto(pet));
+}
+    // DELETE /api/pets/5  (тільки власник)
+  
+[Authorize]
+[HttpDelete("{id:int}")]
+public async Task<IActionResult> DeletePet(int id)
+{
+    var userId = CurrentUserId;
 
-            d.Pets.Remove(p);
-            return "ok";
-        });
+    var (status, photoUrl) = await _store.WriteAsync(d =>
+    {
+        var p = d.Pets.FirstOrDefault(x => x.Id == id);
+        if (p is null) return ("notfound", (string?)null);
+        if (userId is null || p.UserId != userId) return ("forbid", (string?)null);
 
-        return status switch
-        {
-            "notfound" => NotFound(),
-            "forbid" => Forbid(),
-            _ => NoContent()
-        };
-    }
+        d.Pets.Remove(p);
+        return ("ok", p.PhotoUrl);
+    });
+
+    if (status == "notfound") return NotFound();
+    if (status == "forbid") return Forbid();
+
+    _photos.Delete(photoUrl);
+    return NoContent();
+}
 
     private static PetDetailDto ToDetailDto(Pet p) => new(
         p.Id, p.Name, p.PhotoUrl, p.Age,
         p.Diet, p.Allergies, p.Diseases, p.GeneralInfo, p.UserId);
+ 
 }

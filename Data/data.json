@@ -40,8 +40,19 @@
       "Diseases": null,
       "GeneralInfo": "Активна, дуже грайлива.",
       "UserId": null
+    },
+    {
+      "Id": 7,
+      "Name": "Мурка",
+      "PhotoUrl": "/images/pets/cd81a7edad044c979cbbd51b2eaf9595.jpg",
+      "Age": 2,
+      "Diet": "Вологий корм",
+      "Allergies": "Риба",
+      "Diseases": null,
+      "GeneralInfo": null,
+      "UserId": 1
     }
   ],
   "NextUserId": 2,
-  "NextPetId": 5
+  "NextPetId": 8
 }

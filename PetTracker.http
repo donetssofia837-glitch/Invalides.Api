@@ -50,3 +50,30 @@ Content-Type: application/json
 ### Видалити свою (204)
 DELETE {{host}}/api/pets/{{createPet.response.body.$.id}}
 Authorization: Bearer {{login.response.body.$.token}}
+
+### Завантажити фото (200)
+POST {{host}}/api/pets/{{createPet.response.body.$.id}}/photo
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: multipart/form-data; boundary=----PetBoundary
+
+------PetBoundary
+Content-Disposition: form-data; name="photo"; filename="test.jpg"
+Content-Type: image/jpeg
+
+< ./test.jpg
+------PetBoundary--
+
+### Неприпустимий формат (400): файл test.txt
+POST {{host}}/api/pets/{{createPet.response.body.$.id}}/photo
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: multipart/form-data; boundary=----PetBoundary
+
+------PetBoundary
+Content-Disposition: form-data; name="photo"; filename="test.txt"
+Content-Type: text/plain
+
+< ./test.txt
+------PetBoundary--
+
+### Фото без токена (401)
+POST {{host}}/api/pets/1/photo

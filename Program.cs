@@ -14,6 +14,7 @@ builder.Services.AddCors(options =>
               .AllowAnyMethod());
 });
 builder.Services.AddSingleton<JsonDataStore>();
+builder.Services.AddSingleton<PhotoService>();
 
 var jwt = builder.Configuration.GetSection("Jwt");
 builder.Services
