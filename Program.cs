@@ -1,3 +1,4 @@
+using Microsoft.Extensions.FileProviders;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -41,5 +42,23 @@ app.UseCors("Frontend");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+
+
+var distPath = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "petcare-frontend", "dist"));
+if (Directory.Exists(distPath))
+{
+    var provider = new PhysicalFileProvider(distPath);
+    app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = provider });
+    app.UseStaticFiles(new StaticFileOptions { FileProvider = provider, RequestPath = "" });
+}
+
+
+if (Directory.Exists(distPath))
+{
+    app.MapFallbackToFile("index.html", new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(distPath)
+    });
+}
 
 app.Run();

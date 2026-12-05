@@ -11,6 +11,30 @@
       "Name": "Боб",
       "Email": "bob@test.com",
       "PasswordHash": "AQAAAAIAAYagAAAAELlIcExcgZyU9whoponpO2k5jRrnFS7HsppvQ/b49NGZV6MGT+nLC7vSBWPnMgdWSQ=="
+    },
+    {
+      "Id": 3,
+      "Name": "donetssofia837",
+      "Email": "donetssofia837@icloud.com",
+      "PasswordHash": "AQAAAAIAAYagAAAAEOqp4k59FxQsnb8dP11ZOYSufI/LTRolR+/DbhH4flkXlW3sjXVIwEdqnYE8xgRyiA=="
+    },
+    {
+      "Id": 4,
+      "Name": "simkivdasha",
+      "Email": "simkivdasha@gmail.com",
+      "PasswordHash": "AQAAAAIAAYagAAAAEJ9d2tnGEoYqcQ1zP5zf1m0dBro40sDzvjDGQlIJS5ym6mnH2h56PIyiYxU9yEdLZg=="
+    },
+    {
+      "Id": 5,
+      "Name": "donetssofia837",
+      "Email": "donetssofia837@gmail.com",
+      "PasswordHash": "AQAAAAIAAYagAAAAEBW1N2tzzSi6ImFF86ZWdPynkYMpukJ8dPcGpUrULZwq1Sjo94mDWvibhW+JinFSBg=="
+    },
+    {
+      "Id": 6,
+      "Name": "vasutin857",
+      "Email": "vasutin857@gmail.com",
+      "PasswordHash": "AQAAAAIAAYagAAAAEHi2ef7XP5wqCNui7mj7C7ROW5NFmFdupfokMbNnbyIczrRU/i9X6RkrOZ77YmzXmw=="
     }
   ],
   "Pets": [
@@ -81,6 +105,6 @@
       "UserId": 1
     }
   ],
-  "NextUserId": 3,
-  "NextPetId": 11
+  "NextUserId": 7,
+  "NextPetId": 14
 }

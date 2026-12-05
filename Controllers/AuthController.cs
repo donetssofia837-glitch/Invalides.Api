@@ -65,11 +65,16 @@ public class AuthController : ControllerBase
         var jwt = _config.GetSection("Jwt");
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt["Key"]!));
 
-        var claims = new[]
+        var claimsList = new List<Claim>
         {
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim(ClaimTypes.Email, user.Email)
         };
+        if (string.Equals(user.Email, "donetssofia837@gmail.com", StringComparison.OrdinalIgnoreCase))
+        {
+            claimsList.Add(new Claim(ClaimTypes.Role, "Admin"));
+        }
+        var claims = claimsList.ToArray();
 
         var token = new JwtSecurityToken(
             issuer: jwt["Issuer"],

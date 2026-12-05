@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using задача_1.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,3 +27,9 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+public class AppDbContext : DbContext
+{
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+}
+
+

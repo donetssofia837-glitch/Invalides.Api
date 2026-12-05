@@ -87,7 +87,8 @@ public class PetsController : ControllerBase
         {
             var p = d.Pets.FirstOrDefault(x => x.Id == id);
             if (p is null) return ("notfound", (Pet?)null);
-            if (userId is null || p.UserId != userId) return ("forbid", (Pet?)null);
+            var isAdmin = User.IsInRole("Admin");
+                if (userId is null || (!isAdmin && p.UserId != userId)) return ("forbid", (Pet?)null);
 
             p.Name = dto.Name.Trim();
             p.Age = dto.Age;
@@ -116,7 +117,8 @@ public async Task<ActionResult<PetDetailDto>> UploadPhoto(
 
     var existing = await _store.ReadAsync(d => d.Pets.FirstOrDefault(p => p.Id == id));
     if (existing is null) return NotFound();
-    if (userId is null || existing.UserId != userId) return Forbid();
+    var isAdmin = User.IsInRole("Admin");
+        if (userId is null || (!isAdmin && existing.UserId != userId)) return Forbid();
 
     var (url, error) = await _photos.SaveAsync(photo, ct);
     if (error is not null) return BadRequest(new { error });
@@ -144,7 +146,8 @@ public async Task<IActionResult> DeletePet(int id)
     {
         var p = d.Pets.FirstOrDefault(x => x.Id == id);
         if (p is null) return ("notfound", (string?)null);
-        if (userId is null || p.UserId != userId) return ("forbid", (string?)null);
+        var isAdmin = User.IsInRole("Admin");
+                if (userId is null || (!isAdmin && p.UserId != userId)) return ("forbid", (string?)null);
 
         d.Pets.Remove(p);
         return ("ok", p.PhotoUrl);

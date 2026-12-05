@@ -1,4 +1,4 @@
-export const API_BASE_URL = 'http://localhost:5173';
+export const API_BASE_URL = '';
 
 const CATEGORY_STYLES = {
   'Домашні': { headerBg: 'bg-[#dbeafe]', metric1: '1.8 км (ігри)', metric2: '15 год/добу' },
@@ -67,43 +67,44 @@ export function mapBackendPetToUi(pet) {
 }
 
 async function parseResponse(response) {
+  if (response.status === 204) return null;
+  const rawText = await response.text();
+  let data = null;
+  try {
+    data = rawText ? JSON.parse(rawText) : null;
+  } catch {
+    data = { message: rawText };
+  }
+
   if (!response.ok) {
     if (response.status === 401) {
-      throw new Error('Потрібна авторизація. Натисніть «Увійти в акаунт» у меню зліва.');
+      throw new Error('Потрібна авторизація. Увійдіть в акаунт або натисніть «Увійти в акаунт» у меню зліва.');
+    }
+    if (response.status === 403) {
+      throw new Error('Недостатньо прав для виконання цієї дії.');
     }
     if (response.status === 404) {
-      throw new Error('Тварину не знайдено. Можливо, її вже було видалено.');
+      throw new Error((typeof data === 'string' && data) || data?.message || data?.title || 'Ресурс не знайдено.');
     }
+    const validationMsg = data?.errors ? Object.values(data.errors).flat().join(' ') : null;
     const message =
       (typeof data === 'string' && data) ||
       data?.message ||
       data?.title ||
+      validationMsg ||
       `Помилка сервера (${response.status})`;
     throw new Error(message);
   }
-  if (response.status === 204) return null;
-  const text = await response.text();
-  let data = null;
-  try {
-    data = text ? JSON.parse(text) : null;
-  } catch {
-    data = { message: text };
-  }
 
-  if (!response.ok) {
-    if (response.status === 401) throw new Error('Потрібна авторизація. Увійдіть в акаунт.');
-    if (response.status === 403) throw new Error('Ви можете видаляти лише власних тварин.');
-    const validationMsg = data?.errors ? Object.values(data.errors).flat().join(' ') : null;
-    throw new Error(data?.message || validationMsg || `Помилка сервера (${response.status})`);
-  }
   return data;
 }
 
-export async function registerUser(email, password) {
+export async function registerUser(email, password, name = '') {
+  const resolvedName = (name && name.trim()) || email.split('@')[0] || 'User';
   const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ name: resolvedName, email, password }),
   });
   return parseResponse(response);
 }
@@ -142,38 +143,51 @@ export async function createPet(petData) {
   const token = getToken();
   if (!token) throw new Error('Для додавання тварини потрібно увійти в систему.');
 
-  const formData = new FormData();
-  formData.append('Name', petData.name.trim());
-  formData.append('Age', String(Math.max(0, Math.min(60, parseInt(petData.age, 10) || 0))));
-  if (petData.diet?.trim()) formData.append('Diet', petData.diet.trim());
-  if (petData.allergies?.trim()) formData.append('Allergies', petData.allergies.trim());
-  if (petData.diseases?.trim()) formData.append('Diseases', petData.diseases.trim());
-
+  const age = Math.max(0, Math.min(60, parseInt(petData.age, 10) || 0));
   const infoParts = [];
   if (petData.breed?.trim()) infoParts.push(`Порода/вид: ${petData.breed.trim()}`);
   if (petData.generalInfo?.trim()) infoParts.push(petData.generalInfo.trim());
-  if (infoParts.length > 0) formData.append('GeneralInfo', infoParts.join('. '));
 
-  if (petData.photoFile) {
-    formData.append('Photo', petData.photoFile);
-  } else if (petData.image?.trim()) {
-    formData.append('PhotoUrl', petData.image.trim());
-  }
+  const payload = {
+    Name: petData.name.trim(),
+    Age: age,
+    Diet: petData.diet?.trim() || null,
+    Allergies: petData.allergies?.trim() || null,
+    Diseases: petData.diseases?.trim() || null,
+    GeneralInfo: infoParts.length > 0 ? infoParts.join('. ') : null,
+    PhotoUrl: !petData.photoFile && petData.image?.trim() ? petData.image.trim() : null,
+  };
 
   const response = await fetch(`${API_BASE_URL}/api/pets`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${token}` },
-    body: formData,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
   });
 
-  const created = await parseResponse(response);
-  const style = CATEGORY_STYLES[petData.category] || CATEGORY_STYLES['Домашні'];
+  let created = await parseResponse(response);
 
+  if (petData.photoFile && created?.id != null) {
+    const photoForm = new FormData();
+    photoForm.append('photo', petData.photoFile);
+    const photoRes = await fetch(`${API_BASE_URL}/api/pets/${created.id}/photo`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: photoForm,
+    });
+    const photoData = await parseResponse(photoRes);
+    if (photoData && typeof photoData === 'object') {
+      created = { ...created, ...photoData };
+    }
+  }
+
+  const style = CATEGORY_STYLES[petData.category] || CATEGORY_STYLES['Домашні'];
   savePetVisualMeta(created.id, {
     category: petData.category,
     healthStatus: petData.healthStatus,
     breed: petData.breed || 'Домашній улюбленець',
-    cleanliness: Number(petData.cleanliness) || 95,
     headerBg: style.headerBg,
     metric1: style.metric1,
     metric2: style.metric2,

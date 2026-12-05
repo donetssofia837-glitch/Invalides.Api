@@ -11,4 +11,15 @@
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Remove="задача_1\**" />
+    <Content Remove="задача_1\**" />
+    <EmbeddedResource Remove="задача_1\**" />
+    <None Remove="задача_1\**" />
+
+    <Compile Remove="Invalides.Api\**" />
+    <Content Remove="Invalides.Api\**" />
+    <EmbeddedResource Remove="Invalides.Api\**" />
+    <None Remove="Invalides.Api\**" />
+  </ItemGroup>
 </Project>
